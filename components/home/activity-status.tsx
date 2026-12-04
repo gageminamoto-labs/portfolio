@@ -1,6 +1,6 @@
 "use client"
 
-import { useSyncExternalStore } from "react"
+import { useDialKit } from "dialkit"
 import Image from "next/image"
 import {
   ACTIVITY_KINDS,
@@ -24,20 +24,25 @@ const LABELS: Record<ActivityKind, string> = {
   unavailable: "Commit unavailable",
 }
 
-const noopSubscribe = () => () => {}
+/* Footer status preview. In development the DialKit panel offers every
+ * state; "Live" shows what GitHub actually returned. In production the panel
+ * isn't rendered, so the default ("Live") always applies. */
+const STATUS_PREVIEW = {
+  status: {
+    type: "select",
+    options: [
+      { value: "live", label: "Live (GitHub)" },
+      ...ACTIVITY_KINDS.map((kind) => ({ value: kind, label: LABELS[kind] })),
+    ],
+    default: "live",
+  },
+} as const satisfies Parameters<typeof useDialKit>[1]
 
-function readPreviewKind(): ActivityKind | null {
-  if (process.env.NODE_ENV !== "development") return null
-  const kind = new URLSearchParams(window.location.search).get("status")
-  return kind && (ACTIVITY_KINDS as string[]).includes(kind) ? (kind as ActivityKind) : null
-}
-
-/** In development, `?status=merged` (any kind) previews that state. */
-function useDevPreview(activity: LatestActivity): LatestActivity {
-  const preview = useSyncExternalStore(noopSubscribe, readPreviewKind, () => null)
-  if (!preview) return activity
+function usePreview(activity: LatestActivity): LatestActivity {
+  const { status } = useDialKit("Footer status", STATUS_PREVIEW)
+  if (status === "live" || !(ACTIVITY_KINDS as string[]).includes(status)) return activity
   return {
-    kind: preview,
+    kind: status as ActivityKind,
     hash: activity.hash ?? "489ca3f",
     url: activity.url,
     detail: activity.detail ?? "Preview",
@@ -46,7 +51,7 @@ function useDevPreview(activity: LatestActivity): LatestActivity {
 
 /** Footer line showing the state of the latest commit or pull request. */
 export function ActivityStatus({ activity: live }: { activity: LatestActivity }) {
-  const activity = useDevPreview(live)
+  const activity = usePreview(live)
   const label =
     activity.kind === "committed" && activity.hash
       ? `${LABELS.committed} ${activity.hash}`

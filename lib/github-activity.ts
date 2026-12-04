@@ -86,7 +86,8 @@ type CheckRun = { status: string; conclusion: string | null }
 
 function checksKind(runs: CheckRun[]): ActivityKind | null {
   if (runs.length === 0) return null
-  if (runs.some((r) => r.status !== "completed")) return "checks-pending"
+  // A stale check is one GitHub expects to be re-run, so it counts as unfinished.
+  if (runs.some((r) => r.status !== "completed" || r.conclusion === "stale")) return "checks-pending"
   const failed = ["failure", "timed_out", "cancelled", "action_required", "startup_failure"]
   if (runs.some((r) => r.conclusion && failed.includes(r.conclusion))) return "checks-failed"
   if (runs.every((r) => r.conclusion === "skipped" || r.conclusion === "neutral")) return "checks-skipped"
