@@ -127,7 +127,7 @@ I then started [Negi](https://negi.studio/), a design studio I co-founded with [
       url: "https://www.glaze.app/app/posture-s0bCFQ",
       description: "Gentle Mac reminders to sit up straight and take a break",
       status: "new",
-      image: "/projects/posture.jpg",
+      image: "/projects/posture-closeup.jpg",
       favicon: "/icons/posture.png",
     },
     {
@@ -240,7 +240,7 @@ I then started [Negi](https://negi.studio/), a design studio I co-founded with [
       period: "Sep 2026",
       url: "https://www.glaze.app/app/posture-s0bCFQ",
       icon: "/icons/posture.png",
-      hoverImage: "/images/posture-preview.jpg",
+      hoverImage: "/images/posture-closeup-preview.jpg",
       description: "A small Mac app that reminds me to sit up and take a break, made after neck trouble from long focus sessions.",
     },
     {
