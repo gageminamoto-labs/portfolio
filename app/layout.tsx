@@ -16,6 +16,10 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" })
 const albertSans = Albert_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-albert" })
 const enableAgentation = process.env.NEXT_PUBLIC_ENABLE_AGENTATION !== "false"
+const isDev = process.env.NODE_ENV === "development"
+// DialKit tuning panels show locally and on Vercel preview deployments, never
+// on the live site. Agentation needs its local helper, so it stays dev-only.
+const showDevPanels = isDev || process.env.VERCEL_ENV === "preview"
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -95,8 +99,8 @@ export default function RootLayout({
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />
-        {process.env.NODE_ENV === "development" && (
-          <DevPanels agentation={enableAgentation} />
+        {showDevPanels && (
+          <DevPanels agentation={isDev && enableAgentation} />
         )}
       </body>
     </html>

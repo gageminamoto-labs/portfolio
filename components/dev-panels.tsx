@@ -7,7 +7,8 @@ import { DialRoot } from "dialkit"
 const STORAGE_KEY = "devtools-hidden"
 
 /**
- * Development-only overlays (DialKit tuning panel and Agentation).
+ * Tuning overlays (DialKit panel, plus Agentation locally). Rendered in
+ * development and on Vercel preview deployments, never on the live site.
  * Add `?devtools=off` to any URL to hide them for the rest of the tab
  * session (handy for clean screenshots or testing on a phone/simulator);
  * `?devtools=on` brings them back.
@@ -33,7 +34,9 @@ export function DevPanels({ agentation }: { agentation: boolean }) {
   return (
     <>
       {agentation && <Agentation endpoint="http://localhost:4747" />}
-      <DialRoot />
+      {/* This component only mounts locally and on Vercel previews (see the
+          root layout), so let DialKit render in those production builds too. */}
+      <DialRoot productionEnabled />
     </>
   )
 }

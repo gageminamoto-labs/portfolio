@@ -24,9 +24,9 @@ const LABELS: Record<ActivityKind, string> = {
   unavailable: "Commit unavailable",
 }
 
-/* Footer status preview. In development the DialKit panel offers every
- * state; "Live" shows what GitHub actually returned. In production the panel
- * isn't rendered, so the default ("Live") always applies. */
+/* Footer status preview. Locally and on Vercel previews the DialKit panel
+ * offers every state; "Live" shows what GitHub actually returned. The live
+ * site doesn't render the panel, so the default ("Live") always applies. */
 const STATUS_PREVIEW = {
   status: {
     type: "select",

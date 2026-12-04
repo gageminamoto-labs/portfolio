@@ -1,5 +1,6 @@
 import Image from "next/image"
 import { ActivityStatus } from "@/components/home/activity-status"
+import { HomePanel, PanelLink } from "@/components/home/home-panel"
 import { OnlineDot } from "@/components/home/online-dot"
 import { Starfield } from "@/components/home/starfield"
 import type { LatestActivity } from "@/lib/activity-kinds"
@@ -84,11 +85,16 @@ export function NightSkyHome({ activity }: { activity: LatestActivity }) {
               <BioLink href="https://mizen.recipes">Mizen</BioLink>,{" "}
               <BioLink href="https://www.negi.studio/side-tracked">Side Tracked</BioLink>,{" "}
               <br className="max-md:hidden" />
-              <BioLink href="https://www.negi.studio/design-talk-story">Design Talk Story</BioLink>, and{" "}
+              <BioLink href="https://www.negi.studio/design-talk-story">Design Talk Story</BioLink>,{" "}
+              <BioLink href="https://www.glaze.app/app/posture-s0bCFQ">Posture</BioLink>, and{" "}
               <BioLink href="https://yahtzee-score-card.vercel.app/">Yahtzee scorecard</BioLink>.
             </p>
           </div>
           <p className="font-medium leading-normal text-[#667cd2]">
+            <PanelLink view="about">About</PanelLink>
+            {", "}
+            <PanelLink view="writing">Writing</PanelLink>
+            {", "}
             {twitter && <SocialLink href={twitter.url}>Twitter</SocialLink>}
             {", "}
             {linkedin && <SocialLink href={linkedin.url}>Linkedin</SocialLink>}
@@ -105,6 +111,7 @@ export function NightSkyHome({ activity }: { activity: LatestActivity }) {
           <ActivityStatus activity={activity} />
         </footer>
       </main>
+      <HomePanel />
     </div>
   )
 }
