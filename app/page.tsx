@@ -1,5 +1,6 @@
-import type { Metadata } from "next"
-import { LayoutOne } from "@/components/layouts/layout-one"
+import type { Metadata, Viewport } from "next"
+import { NightSkyHome } from "@/components/layouts/night-sky-home"
+import { fetchLatestActivity } from "@/lib/github-activity"
 import { JsonLd, siteJsonLd } from "@/lib/json-ld"
 import { SITE_DESCRIPTION, SITE_NAME, pageMetadata } from "@/lib/site"
 
@@ -9,11 +10,20 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
 })
 
-export default function Page() {
+// The homepage is always the night sky, so the browser chrome matches it.
+export const viewport: Viewport = {
+  themeColor: "#090d1c",
+}
+
+// Recheck the latest GitHub activity every five minutes.
+export const revalidate = 300
+
+export default async function Page() {
+  const activity = await fetchLatestActivity()
   return (
     <>
       <JsonLd data={siteJsonLd()} />
-      <LayoutOne />
+      <NightSkyHome activity={activity} />
     </>
   )
 }

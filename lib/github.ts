@@ -9,7 +9,7 @@ const EXTRA_REPOS = (process.env.GITHUB_EXTRA_REPOS ?? "")
   .map((s) => s.trim())
   .filter(Boolean)
 
-function headers(): HeadersInit {
+export function githubHeaders(): HeadersInit {
   const h: HeadersInit = {
     Accept: "application/vnd.github.v3+json",
     "User-Agent": "gageminamoto-portfolio",
@@ -47,7 +47,7 @@ export async function fetchCommitHistory(
     // Use the events API for activity feed — gives push events across all repos
     const eventsRes = await fetch(
       `https://api.github.com/users/${GITHUB_USERNAME}/events?per_page=100`,
-      { headers: headers() }
+      { headers: githubHeaders() }
     )
     if (!eventsRes.ok) {
       console.error(`[github] events fetch failed: ${eventsRes.status}`)
@@ -96,7 +96,7 @@ export async function fetchCommitHistory(
     console.log("[v0] fetching commits from repos API")
     const reposRes = await fetch(
       reposUrl("sort=pushed&per_page=5"),
-      { headers: headers() }
+      { headers: githubHeaders() }
     )
 
     // Build a list of all repos to fetch from: user repos + extra (org/collab) repos
@@ -126,7 +126,7 @@ export async function fetchCommitHistory(
     for (const repo of allRepos) {
       const commitsRes = await fetch(
         `https://api.github.com/repos/${repo.full_name}/commits?author=${GITHUB_USERNAME}&per_page=${perRepo}`,
-        { headers: headers() }
+        { headers: githubHeaders() }
       )
       if (!commitsRes.ok) {
         console.log("[v0] failed to fetch commits for", repo.full_name, commitsRes.status)

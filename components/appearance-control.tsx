@@ -1,6 +1,7 @@
 "use client"
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 import { useGradientWord } from "@/components/gradient-word-context"
 import { useMounted } from "@/hooks/use-mounted"
@@ -27,6 +28,7 @@ export function AppearanceControl() {
   const { activeWord, setActiveWord } = useGradientWord()
   const mounted = useMounted()
   const reduceMotion = useReducedMotion()
+  const pathname = usePathname()
 
   const mode = resolvedTheme === "dark" ? "dark" : "light"
   const activeColor = colorKey(activeWord)
@@ -91,6 +93,9 @@ export function AppearanceControl() {
 
   const pillClass =
     "inline-flex size-8 cursor-pointer items-center justify-center border-none bg-neutral-100 text-neutral-800 shadow-none transition-colors hover:bg-neutral-200/80 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-white/10 dark:text-neutral-100 dark:hover:bg-white/16"
+
+  // The homepage is always the night sky, so there is no theme to switch.
+  if (pathname === "/") return null
 
   return (
     <div className="fixed right-4 bottom-4 z-40 flex items-center gap-1">
