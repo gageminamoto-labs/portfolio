@@ -227,6 +227,14 @@
     max-width: 100%;
     overflow-x: hidden;
   }
+  /* The night-sky homepage fits one screen and never scrolls: drop the
+   * reserved scrollbar strip and paint the page behind it to match the sky,
+   * so no light edge shows at the side or when overscrolling. */
+  html:has([data-night-sky]) {
+    scrollbar-gutter: auto;
+    background-color: #111e4e;
+    color-scheme: dark;
+  }
   html body[data-scroll-locked] {
     margin-right: 0 !important;
     padding-right: 0 !important;

@@ -42,7 +42,7 @@ export function NightSkyHome({ activity }: { activity: LatestActivity }) {
   const linkedin = socials.find((s) => s.platform === "linkedin")
 
   return (
-    <div className="relative isolate z-10 min-h-svh overflow-hidden bg-gradient-to-b from-[#090d1c] to-[#111e4e] font-display text-white">
+    <div data-night-sky className="relative isolate z-10 min-h-svh overflow-hidden bg-gradient-to-b from-[#090d1c] to-[#111e4e] font-display text-white">
       {/* Sky: stars, then a fade from the top so the upper sky stays darker. */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
         <Starfield />
