@@ -92,7 +92,7 @@ const faviconUrl = (url: string) =>
 
 export const portfolioData: PortfolioData = {
   name: "Gage Minamoto",
-  bio: "{Interaction designer|Software designer|Experience designer} building at Negi and growing Hawai’i’s [local design community](https://piiku.co/).\n\nIn my free time I build things like [Mizen](https://mizen.recipes), [Side Tracked](https://www.negi.studio/side-tracked), [Design Talk Story](https://www.negi.studio/design-talk-story), and a [Yahtzee scorecard](https://yahtzee-score-card.vercel.app/).\n\nA little more lives in [about](/about), [writing](/writing), and [tools](/tools).",
+  bio: "{Interaction designer|Software designer|Experience designer} building at Negi and growing Hawai’i’s [local design community](https://piiku.co/).\n\nIn my free time I build things like [Mizen](https://mizen.recipes), [Side Tracked](https://www.negi.studio/side-tracked), [Design Talk Story](https://www.negi.studio/design-talk-story), [Posture](https://www.glaze.app/app/posture-s0bCFQ), and a [Yahtzee scorecard](https://yahtzee-score-card.vercel.app/).\n\nA little more lives in [about](/about), [writing](/writing), and [tools](/tools).",
   extendedBio: `{Interaction designer|Software designer|Experience designer} based in Hawai’i, focused on building everyday products.
 
 I first stepped into design through esports and brand marketing at the [University of Hawaiʻi Esports](https://www.hawaii.edu/), then continued at [Servco](https://www.servco.com/).
@@ -122,6 +122,14 @@ I then started [Negi](https://negi.studio/), a design studio I co-founded with [
     { name: "Camping", description: "Eating outdoors is peak" },
   ],
   projects: [
+    {
+      name: "Posture",
+      url: "https://www.glaze.app/app/posture-s0bCFQ",
+      description: "Gentle Mac reminders to sit up straight and take a break",
+      status: "new",
+      image: "/projects/posture.jpg",
+      favicon: "/icons/posture.png",
+    },
     {
       name: "Gulp Shooters",
       description: "A Pico-8 roguelike twin-stick shooter built around alien interactions and run upgrades.",
@@ -225,6 +233,15 @@ I then started [Negi](https://negi.studio/), a design studio I co-founded with [
       icon: "/projects/yahtzee-favicon.png",
       hoverImage: "/images/yahtzee-hover.jpg",
       description: "A digital Yahtzee scorecard I built with simple dice input and customizable scoring.",
+    },
+    {
+      company: "Posture",
+      role: "Mac app on Glaze",
+      period: "Sep 2026",
+      url: "https://www.glaze.app/app/posture-s0bCFQ",
+      icon: "/icons/posture.png",
+      hoverImage: "/images/posture-preview.jpg",
+      description: "A small Mac app that reminds me to sit up and take a break, made after neck trouble from long focus sessions.",
     },
     {
       company: "Side Tracked",
