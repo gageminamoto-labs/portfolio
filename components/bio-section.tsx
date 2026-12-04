@@ -168,9 +168,10 @@ function renderBioParts(
         "Side Tracked": "/images/side-tracked-hover.jpg",
         "Design Talk Story": "/images/design-talk-story-hover.jpg",
         "Yahtzee scorecard": "/images/yahtzee-hover.jpg",
+        "Posture": "/images/posture-water-break-preview.png",
       }
       // Social-card images (1200×630) are wider than the default 16:9 preview.
-      const wide = ["Negi", "Side Tracked", "Design Talk Story", "Yahtzee scorecard"].includes(part.text)
+      const wide = ["Negi", "Side Tracked", "Design Talk Story", "Yahtzee scorecard", "Posture"].includes(part.text)
       const toggle = linkToggles?.[part.url]
       const link = (
         <HoverLink
