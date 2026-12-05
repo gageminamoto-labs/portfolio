@@ -2,9 +2,7 @@
 
 import Link from "next/link"
 import useSWR from "swr"
-import { motion, useReducedMotion } from "framer-motion"
 import { NightSkyHeader } from "@/components/layouts/night-sky-header"
-import { fadeUp, noMotion, stagger } from "@/lib/animations"
 import type { NotionWritingPost } from "@/lib/notion"
 import { FLUID_TYPE, PAGE_PADDING_BOTTOM, PAGE_PADDING_TOP, PAGE_PADDING_X } from "@/lib/night-sky"
 
@@ -109,9 +107,10 @@ function Row({ href, title, date }: { href: string; title: string; date?: string
   )
 }
 
-function Group({ label, children }: { label: string; children: React.ReactNode }) {
+/** `order` is the section's place in the on-load fade, after the header and title. */
+function Group({ label, order, children }: { label: string; order: number; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-[0.4em]">
+    <section className="load-fade flex flex-col gap-[0.4em]" style={{ "--i": order } as React.CSSProperties}>
       <h2 className="font-medium text-muted-foreground">{label}</h2>
       <ul className="flex flex-col">{children}</ul>
     </section>
@@ -123,9 +122,6 @@ interface WritingListProps {
 }
 
 export function WritingList({ initialPosts }: WritingListProps) {
-  const shouldReduceMotion = useReducedMotion()
-  const item = shouldReduceMotion ? noMotion : fadeUp
-
   const { data, error, isLoading } = useSWR<{ posts: NotionWritingPost[] }>(
     "/api/writing",
     fetcher,
@@ -140,48 +136,45 @@ export function WritingList({ initialPosts }: WritingListProps) {
   const groups = groupPosts(posts)
 
   return (
-    <motion.main
+    <main
       id="main-content"
       className={`${FLUID_TYPE} ${PAGE_PADDING_X} ${PAGE_PADDING_TOP} ${PAGE_PADDING_BOTTOM} flex min-h-svh flex-col gap-[4em]`}
-      variants={shouldReduceMotion ? undefined : stagger}
-      initial="hidden"
-      animate="show"
     >
-      <motion.div variants={item}>
+      <div className="load-fade">
         <NightSkyHeader />
-      </motion.div>
+      </div>
 
-      <motion.div variants={item} className="mx-auto flex w-full max-w-[34em] flex-col gap-[2.5em] leading-[1.6]">
-        <h1 className="font-semibold">Writing</h1>
+      <div className="mx-auto flex w-full max-w-[34em] flex-col gap-[2.5em] leading-[1.6]">
+        <h1 className="load-fade font-semibold [--i:1]">Writing</h1>
 
-        <Group label="Resources">
+        <Group label="Resources" order={2}>
           <Row href="/early-design" title="Early design resources" />
         </Group>
 
         {isPending && (
-          <div className="flex flex-col" aria-busy="true" aria-label="Loading posts…">
+          <div className="load-fade flex flex-col [--i:3]" aria-busy="true" aria-label="Loading posts…">
             {[0, 1, 2, 3, 4].map((i) => (
               <SkeletonRow key={i} />
             ))}
           </div>
         )}
 
-        {hasError && <p className="text-muted-foreground">Could not load writing posts.</p>}
+        {hasError && <p className="load-fade text-muted-foreground [--i:3]">Could not load writing posts.</p>}
 
         {!isPending && !hasError && posts.length === 0 && (
-          <p className="text-muted-foreground">No articles yet.</p>
+          <p className="load-fade text-muted-foreground [--i:3]">No articles yet.</p>
         )}
 
         {!isPending &&
           !hasError &&
-          groups.map((group) => (
-            <Group key={group.label} label={group.label}>
+          groups.map((group, index) => (
+            <Group key={group.label} label={group.label} order={3 + index}>
               {group.posts.map((post) => (
                 <Row key={post.id} href={`/writing/${post.slug}`} title={post.title} date={post.date} />
               ))}
             </Group>
           ))}
-      </motion.div>
-    </motion.main>
+      </div>
+    </main>
   )
 }
