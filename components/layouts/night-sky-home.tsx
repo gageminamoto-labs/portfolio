@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { ActivityStatus } from "@/components/home/activity-status"
+import { FooterTicker, type LatestPost } from "@/components/home/footer-ticker"
 import { HomePanel, PanelLink } from "@/components/home/home-panel"
 import { OnlineDot } from "@/components/home/online-dot"
 import { Starfield } from "@/components/home/starfield"
@@ -37,8 +37,17 @@ function SocialLink({ href, children }: { href: string; children: React.ReactNod
   )
 }
 
-export function NightSkyHome({ activity }: { activity: LatestActivity }) {
-  const { name, socials, email } = portfolioData
+export function NightSkyHome({
+  activity,
+  latestPost,
+  generatedAt,
+}: {
+  activity: LatestActivity
+  latestPost: LatestPost | null
+  generatedAt: number
+}) {
+  const { name, socials, email, projects } = portfolioData
+  const building = projects.find((p) => p.status === "building")?.name ?? null
   const twitter = socials.find((s) => s.platform === "twitter")
   const linkedin = socials.find((s) => s.platform === "linkedin")
 
@@ -108,7 +117,12 @@ export function NightSkyHome({ activity }: { activity: LatestActivity }) {
         </section>
 
         <footer>
-          <ActivityStatus activity={activity} />
+          <FooterTicker
+            activity={activity}
+            latestPost={latestPost}
+            building={building}
+            generatedAt={generatedAt}
+          />
         </footer>
       </main>
       <HomePanel />

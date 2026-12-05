@@ -1,0 +1,264 @@
+"use client"
+
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import Link from "next/link"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { Clock, Globe, Hammer, PenLine, RefreshCw, Sparkles, Star } from "lucide-react"
+import { useDialKit, type SelectConfig } from "dialkit"
+import {
+  ActivityIcon,
+  STATUS_OPTIONS,
+  activityLabel,
+  previewActivity,
+} from "@/components/home/activity"
+import type { LatestActivity } from "@/lib/activity-kinds"
+import { HOME_FACTS } from "@/lib/home-facts"
+
+export interface LatestPost {
+  title: string
+  slug: string
+}
+
+interface TickerItem {
+  key: string
+  icon: React.ReactNode
+  text: string
+  href?: string
+  /** Longer text for hover and screen readers. */
+  detail?: string
+}
+
+const HONOLULU = "Pacific/Honolulu"
+const HONOLULU_UTC_OFFSET = -10 // Hawaiʻi has no daylight saving time.
+// Same density as the starfield, so the count matches what's drawn.
+const AREA_PER_STAR = 3200
+
+/* ---------- Clock ---------- */
+
+/** The current time to the half minute, on the client only (null on the server). */
+function subscribeClock(onChange: () => void) {
+  const id = window.setInterval(onChange, 15_000)
+  return () => window.clearInterval(id)
+}
+const readClock = () => Math.floor(Date.now() / 30_000) * 30_000
+const useNow = () => useSyncExternalStore(subscribeClock, readClock, () => null)
+
+function subscribeSize(onChange: () => void) {
+  window.addEventListener("resize", onChange)
+  return () => window.removeEventListener("resize", onChange)
+}
+const readStars = () => Math.round((window.innerWidth * window.innerHeight) / AREA_PER_STAR)
+const useStarCount = () => useSyncExternalStore(subscribeSize, readStars, () => null)
+
+function timeAgo(from: number, now: number): string {
+  const minutes = Math.max(0, Math.round((now - from) / 60_000))
+  if (minutes < 1) return "just now"
+  if (minutes < 60) return `${minutes} min ago`
+  const hours = Math.round(minutes / 60)
+  if (hours < 24) return `${hours}h ago`
+  const days = Math.round(hours / 24)
+  return days === 1 ? "yesterday" : `${days} days ago`
+}
+
+function honoluluTime(now: number) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: HONOLULU,
+    hour: "numeric",
+    minute: "2-digit",
+    weekday: "short",
+    hourCycle: "h12",
+  }).formatToParts(now)
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
+  const hour24 = Number(
+    new Intl.DateTimeFormat("en-US", { timeZone: HONOLULU, hour: "numeric", hourCycle: "h23" }).format(now),
+  )
+  const weekend = get("weekday") === "Sat" || get("weekday") === "Sun"
+  const mood =
+    hour24 < 7 || hour24 >= 23
+      ? "probably asleep"
+      : weekend
+        ? "weekend mode"
+        : hour24 >= 9 && hour24 < 17
+          ? "at my desk"
+          : "off the clock"
+  return `${get("hour")}:${get("minute")} ${get("dayPeriod").toLowerCase()} in Honolulu, ${mood}`
+}
+
+function timeZoneGap(): string {
+  const visitor = -new Date().getTimezoneOffset() / 60
+  const gap = visitor - HONOLULU_UTC_OFFSET
+  if (gap === 0) return "We share a time zone. Hi, neighbor"
+  const hours = Math.abs(gap)
+  const amount = `${hours} hour${hours === 1 ? "" : "s"}`
+  return gap > 0 ? `You’re ${amount} ahead of me` : `You’re ${amount} behind me`
+}
+
+/* ---------- Order ---------- */
+
+/** A shuffle that stays put between renders, so items don't jump around. */
+function shuffled<T extends { key: string }>(items: T[], seed: number): T[] {
+  const score = (key: string) => {
+    let h = Math.floor(seed * 2 ** 31)
+    for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 2654435761)
+    return h >>> 0
+  }
+  return [...items].sort((a, b) => score(a.key) - score(b.key))
+}
+
+const FOOTER_DIALS: { status: SelectConfig; rotate: boolean; seconds: [number, number, number, number] } = {
+  status: { type: "select", options: STATUS_OPTIONS, default: "live" },
+  rotate: true,
+  seconds: [5, 2, 15, 0.5],
+}
+
+/**
+ * The homepage footer: one line that rotates through the latest GitHub
+ * status, the time in Honolulu, the newest writing and project, a few live
+ * numbers and some silly facts. It starts on the GitHub status, pauses while
+ * hovered or focused, and a click on a non-link line skips ahead.
+ */
+export function FooterTicker({
+  activity: liveActivity,
+  latestPost,
+  building,
+  generatedAt,
+}: {
+  activity: LatestActivity
+  latestPost: LatestPost | null
+  building: string | null
+  generatedAt: number
+}) {
+  const dials = useDialKit("Footer", FOOTER_DIALS)
+  const activity = previewActivity(liveActivity, dials.status)
+  const now = useNow()
+  const stars = useStarCount()
+  const reduceMotion = useReducedMotion()
+  const [seed] = useState(() => Math.random())
+  const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+
+  const items = useMemo(() => {
+    const status = activityLabel(activity)
+    const github: TickerItem = {
+      key: "github",
+      icon: <ActivityIcon kind={activity.kind} />,
+      text: activity.at && now ? `${status} · ${timeAgo(Date.parse(activity.at), now)}` : status,
+      href: activity.url,
+      detail: activity.detail ? `Latest GitHub activity: ${status}, ${activity.detail}` : undefined,
+    }
+
+    const rest: TickerItem[] = HOME_FACTS.map((fact, i) => ({
+      key: `fact-${i}`,
+      icon: <Sparkles className="size-[1em] shrink-0" aria-hidden="true" />,
+      text: fact.text,
+      href: fact.href,
+    }))
+    if (latestPost) {
+      rest.push({
+        key: "writing",
+        icon: <PenLine className="size-[1em] shrink-0" aria-hidden="true" />,
+        text: `Latest writing: ${latestPost.title}`,
+        href: `/writing/${latestPost.slug}?from=home`,
+      })
+    }
+    if (building) {
+      rest.push({
+        key: "building",
+        icon: <Hammer className="size-[1em] shrink-0" aria-hidden="true" />,
+        text: `Currently building ${building}`,
+      })
+    }
+    // These need the visitor's clock and screen, so they join after load.
+    if (now) {
+      rest.push(
+        { key: "time", icon: <Clock className="size-[1em] shrink-0" aria-hidden="true" />, text: honoluluTime(now) },
+        { key: "timezone", icon: <Globe className="size-[1em] shrink-0" aria-hidden="true" />, text: timeZoneGap() },
+        {
+          key: "fresh",
+          icon: <RefreshCw className="size-[1em] shrink-0" aria-hidden="true" />,
+          text: `This page last refreshed ${timeAgo(generatedAt, now)}`,
+        },
+      )
+    }
+    if (stars) {
+      rest.push({
+        key: "stars",
+        icon: <Star className="size-[1em] shrink-0" aria-hidden="true" />,
+        text: `${stars.toLocaleString()} stars on your screen right now`,
+      })
+    }
+    return [github, ...shuffled(rest, seed)]
+  }, [activity, latestPost, building, now, stars, generatedAt, seed])
+
+  // Previewing a status in DialKit holds the footer on it.
+  const previewing = dials.status !== "live"
+  const running = dials.rotate && !paused && !previewing && items.length > 1
+  useEffect(() => {
+    if (!running) return
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") setIndex((i) => i + 1)
+    }, dials.seconds * 1000)
+    return () => window.clearInterval(id)
+  }, [running, dials.seconds])
+
+  const item = previewing ? items[0] : items[index % items.length]
+  // Long lines wrap on phones rather than cutting off the punchline.
+  const className = "inline-flex max-w-full items-start gap-[0.333em] leading-[1.2] text-[#7a8cdb] [&>svg]:mt-[0.1em] [&>img]:mt-[0.1em]"
+  const interactive = `${className} rounded-sm transition-colors duration-150 ease-out hover:text-[#a3b1ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7a8cdb] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0d1530]`
+  const content = (
+    <>
+      {item.icon}
+      <span className="text-pretty">{item.text}</span>
+    </>
+  )
+  const external = item.href && /^https?:/.test(item.href)
+
+  return (
+    <div
+      className="flex min-h-[1.2em] items-center"
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={item.key}
+          className="flex max-w-full"
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: "0.5em", filter: "blur(2px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: "-0.5em", filter: "blur(2px)" }}
+          transition={{ duration: 0.28, ease: [0.19, 1, 0.22, 1] }}
+        >
+          {item.href ? (
+            external ? (
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={item.detail}
+                aria-label={item.detail}
+                className={interactive}
+              >
+                {content}
+              </a>
+            ) : (
+              <Link href={item.href} className={interactive}>
+                {content}
+              </Link>
+            )
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIndex((i) => i + 1)}
+              title="Show another"
+              className={`${interactive} cursor-pointer text-left`}
+            >
+              {content}
+            </button>
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  )
+}

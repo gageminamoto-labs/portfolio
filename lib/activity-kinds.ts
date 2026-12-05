@@ -38,4 +38,6 @@ export interface LatestActivity {
   url?: string
   /** Longer description for hover and screen readers, e.g. "repo#12: Fix nav". */
   detail?: string
+  /** When it happened (ISO time of the GitHub event). */
+  at?: string
 }

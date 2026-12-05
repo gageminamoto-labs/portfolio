@@ -10,6 +10,7 @@ export const ACTIVITY_REVALIDATE = 300
 
 type GitHubEvent = {
   type: string
+  created_at?: string
   repo?: { name?: string }
   payload?: Record<string, unknown> & {
     action?: string
@@ -137,7 +138,7 @@ export async function fetchLatestActivity(): Promise<LatestActivity> {
       event.type === "PushEvent"
         ? await fromPush(event, repo)
         : await fromPullRequest(event, repo)
-    if (activity) return activity
+    if (activity) return { ...activity, at: event.created_at }
   }
   return { kind: "unavailable" }
 }
