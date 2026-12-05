@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { Clock, Eye, FolderGit2, GitCommitHorizontal, Globe, Hammer, PenLine, Star } from "lucide-react"
@@ -164,8 +164,9 @@ const FOOTER_DIALS: {
 /**
  * The homepage footer: one line that rotates through the latest GitHub
  * status, the time in Honolulu, the newest writing and project, and a few
- * live numbers. It starts on the GitHub status, pauses while
- * hovered or focused, and a click on a non-link line skips ahead.
+ * live numbers. It starts on the GitHub status and pauses while hovered or
+ * focused. Scrolling over it steps through the lines, and a click on a
+ * non-link line skips ahead.
  */
 export function FooterTicker({
   activity: liveActivity,
@@ -194,7 +195,13 @@ export function FooterTicker({
   const reduceMotion = useReducedMotion()
   const [seed] = useState(() => Math.random())
   const [index, setIndex] = useState(0)
+  // 1 = forward (new line rises from below), -1 = back (it drops in from above).
+  const [direction, setDirection] = useState<1 | -1>(1)
   const [paused, setPaused] = useState(false)
+  const step = (by: 1 | -1) => {
+    setDirection(by)
+    setIndex((i) => i + by)
+  }
 
   const items = useMemo(() => {
     const status = activityLabel(activity)
@@ -276,15 +283,44 @@ export function FooterTicker({
   useEffect(() => {
     if (!running) return
     const id = window.setInterval(() => {
-      if (document.visibilityState === "visible") setIndex((i) => i + 1)
+      if (document.visibilityState === "visible") step(1)
     }, dials.seconds * 1000)
     return () => window.clearInterval(id)
   }, [running, dials.seconds])
 
+  // Scrolling over the footer steps through the lines: down for the next one,
+  // up for the previous. One step per gesture, so a trackpad flick moves one line.
+  const containerRef = useRef<HTMLDivElement>(null)
+  const pinnedRef = useRef(pinned)
+  useEffect(() => {
+    pinnedRef.current = pinned
+  }, [pinned])
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    let travel = 0
+    let lastStep = 0
+    const onWheel = (event: WheelEvent) => {
+      if (pinnedRef.current) return
+      event.preventDefault()
+      const now = performance.now()
+      if (now - lastStep < 450) return
+      travel += Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
+      if (Math.abs(travel) < 24) return
+      const by = travel > 0 ? 1 : -1
+      setDirection(by)
+      setIndex((i) => i + by)
+      travel = 0
+      lastStep = now
+    }
+    el.addEventListener("wheel", onWheel, { passive: false })
+    return () => el.removeEventListener("wheel", onWheel)
+  }, [])
+
   // A pinned line that isn't ready yet (time and stars wait for the browser) falls back to GitHub.
   const item = pinned
     ? (items.find((i) => i.key === pinned) ?? items[0])
-    : items[index % items.length]
+    : items[((index % items.length) + items.length) % items.length]
   // Long lines wrap on phones rather than cutting off the punchline.
   const className = "inline-flex max-w-full items-start gap-[0.333em] leading-[1.2] text-[#7a8cdb] [&>svg]:mt-[0.1em] [&>img]:mt-[0.1em] [&>span:first-child]:mt-[0.1em]"
   const interactive = `${className} rounded-sm transition-colors duration-150 ease-out hover:text-[#a3b1ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7a8cdb] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0d1530]`
@@ -298,19 +334,28 @@ export function FooterTicker({
 
   return (
     <div
+      ref={containerRef}
       className="flex min-h-[1.2em] items-center"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="wait" initial={false} custom={direction}>
         <motion.div
           key={item.key}
           className="flex max-w-full"
-          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: "0.5em", filter: "blur(2px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: "-0.5em", filter: "blur(2px)" }}
+          custom={direction}
+          variants={{
+            enter: (d: number) =>
+              reduceMotion ? { opacity: 0 } : { opacity: 0, y: `${0.5 * d}em`, filter: "blur(2px)" },
+            shown: { opacity: 1, y: 0, filter: "blur(0px)" },
+            leave: (d: number) =>
+              reduceMotion ? { opacity: 0 } : { opacity: 0, y: `${-0.5 * d}em`, filter: "blur(2px)" },
+          }}
+          initial="enter"
+          animate="shown"
+          exit="leave"
           transition={{ duration: 0.28, ease: [0.19, 1, 0.22, 1] }}
         >
           {item.href ? (
@@ -333,7 +378,7 @@ export function FooterTicker({
           ) : (
             <button
               type="button"
-              onClick={() => setIndex((i) => i + 1)}
+              onClick={() => step(1)}
               title="Show another"
               className={`${interactive} cursor-pointer text-left`}
             >
