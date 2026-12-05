@@ -164,6 +164,32 @@
   --sidebar-ring: oklch(0.439 0 0);
 }
 
+/* The night palette for pages under the night sky (writing). Points the
+ * colour tokens at it so shared components (article blocks, table of
+ * contents, skeletons) follow along. Set on html so popovers portalled out of
+ * the page get it too, and on the page itself so it beats the `dark` class
+ * there. Kept out of any layer, like :root and .dark, so it can override them. */
+html:has([data-night-sky-page]),
+[data-night-sky-page] {
+  --background: #0e1638;
+  --foreground: #ffffff;
+  --card: #131c42;
+  --card-foreground: #ffffff;
+  --popover: #131c42;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #0d1530;
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: #ffffff;
+  --muted: rgb(255 255 255 / 0.07);
+  --muted-foreground: #7a8cdb;
+  --accent: rgb(255 255 255 / 0.07);
+  --accent-foreground: #ffffff;
+  --border: rgb(255 255 255 / 0.12);
+  --input: rgb(255 255 255 / 0.12);
+  --ring: rgb(255 255 255 / 0.6);
+}
+
 @theme inline {
   --font-sans: var(--font-inter), 'Inter', system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), 'JetBrains Mono', monospace;
@@ -232,6 +258,12 @@
    * so no light edge shows at the side or when overscrolling. */
   html:has([data-night-sky]) {
     scrollbar-gutter: auto;
+    background-color: #111e4e;
+    color-scheme: dark;
+  }
+  /* Pages under the night sky that do scroll (writing) paint behind them to
+   * match. Their colour tokens are set further up, beside .dark. */
+  html:has([data-night-sky-page]) {
     background-color: #111e4e;
     color-scheme: dark;
   }

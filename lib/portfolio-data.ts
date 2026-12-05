@@ -77,7 +77,12 @@ export interface PortfolioData {
   bio: string
   extendedBio: string
   /** Short lists for the homepage About panel. */
-  aboutSections: { experience: string[]; expertise: string[]; features: string[] }
+  aboutSections: {
+    experience: string[]
+    expertise: string[]
+    /** Talks and panels; `url` links the ones with a page to point to. */
+    features: { name: string; url?: string }[]
+  }
   designManifesto: ManifestoItem[]
   email?: string
   socials: SocialLink[]
@@ -110,14 +115,18 @@ I first stepped into design through esports and brand marketing at the [Universi
       "Prototyping",
     ],
     features: [
-      "UXHICon Speaker 2026",
-      "Piʻiku Co. Alumni Panel 2026",
-      "Cutting Through the AI Noise as a Designer 2026",
-      "Becoming Impossible to Ignore 2025",
-      "UX 101 for University Students 2025",
-      "Esports & Gaming Industry Resume Workshop 2023",
-      "Honolulu Tech Week Speaker 2024",
-      "Designing a Path to Success in Esports 2023, 2024",
+      // Links match the `speaking` entries for the same talks.
+      { name: "UXHICon Speaker 2026", url: "https://uxhiconference.com" },
+      { name: "Piʻiku Co. Alumni Panel 2026", url: "https://luma.com/dkxxm2tz?tk=gAV0PB" },
+      {
+        name: "Cutting Through the AI Noise as a Designer 2026",
+        url: "https://www.linkedin.com/posts/piiku-co_hot-take-ai-tools-activity-7449913912835338240-4tUX",
+      },
+      { name: "Becoming Impossible to Ignore 2025" },
+      { name: "UX 101 for University Students 2025" },
+      { name: "Esports & Gaming Industry Resume Workshop 2023" },
+      { name: "Honolulu Tech Week Speaker 2024", url: "https://lu.ma/aljkkoaw" },
+      { name: "Designing a Path to Success in Esports 2023, 2024" },
     ],
   },
   designManifesto: [

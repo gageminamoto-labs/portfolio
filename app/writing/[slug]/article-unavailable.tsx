@@ -2,7 +2,9 @@
 
 import Link from "next/link"
 import { motion, useReducedMotion } from "framer-motion"
+import { NightSkyHeader } from "@/components/layouts/night-sky-header"
 import { fadeUp, noMotion, stagger } from "@/lib/animations"
+import { FLUID_TYPE, PAGE_PADDING_BOTTOM, PAGE_PADDING_TOP, PAGE_PADDING_X } from "@/lib/night-sky"
 
 export function ArticleUnavailable({ timedOut = false }: { timedOut?: boolean }) {
   const shouldReduceMotion = useReducedMotion()
@@ -11,21 +13,24 @@ export function ArticleUnavailable({ timedOut = false }: { timedOut?: boolean })
   return (
     <motion.main
       id="main-content"
-      className="mx-auto max-w-xl px-6 py-16 md:py-24"
+      className={`${FLUID_TYPE} ${PAGE_PADDING_X} ${PAGE_PADDING_TOP} ${PAGE_PADDING_BOTTOM} flex min-h-svh flex-col gap-[3em]`}
       variants={shouldReduceMotion ? undefined : stagger}
       initial="hidden"
       animate="show"
     >
       <motion.div variants={item}>
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <NightSkyHeader />
+      </motion.div>
+      <motion.div variants={item} className="max-w-[36rem]">
+        <h1 className="text-[1.5em] font-semibold leading-[1.2] tracking-tight">
           {timedOut ? "Article is taking too long to load" : "Article unavailable"}
         </h1>
-        <p className="mt-4 text-sm text-muted-foreground">
+        <p className="mt-4 text-base text-muted-foreground">
           {timedOut
             ? "Please try again in a moment."
             : "The article could not be loaded. Please try again shortly."}
         </p>
-        <Link href="/writing" className="mt-6 inline-block text-sm text-muted-foreground underline decoration-dashed decoration-2 underline-offset-4 hover:text-foreground">
+        <Link href="/writing" className="mt-6 inline-block text-base font-semibold text-white underline decoration-transparent decoration-1 underline-offset-[0.2em] transition-[text-decoration-color] duration-150 ease-out hover:decoration-white/50">
           Back to writing
         </Link>
       </motion.div>

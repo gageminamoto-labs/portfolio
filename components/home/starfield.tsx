@@ -7,7 +7,11 @@ import { useDialKit } from "dialkit"
  * stars with a soft glow, scattered at random. Stars sit at fixed fractions
  * of the screen (from a seeded random), so resizing keeps the same sky.
  * About 4% of the stars glimmer (adjustable in DialKit): an uneven flicker in brightness, like
- * starlight through moving air, unless reduced motion is on. */
+ * starlight through moving air, unless reduced motion is on.
+ *
+ * Each side project in the bio owns one bright star. Hovering or focusing a
+ * project's link makes its star flare up: brighter, with a halo and faint
+ * spikes, easing in quickly and fading out slowly (see setStarFlare). */
 
 type Star = {
   x: number // 0–1 across
@@ -44,13 +48,96 @@ const GLIMMER_DIALS: {
   strength: [number, number, number, number]
   speed: [number, number, number, number]
   faintFloor: [number, number, number, number]
+  hoverFlare: [number, number, number, number]
 } = {
-  glimmeringPercent: [4, 0, 15, 0.5], // percent of all stars that glimmer
-  strength: [0.9, 0, 3, 0.1], // how far brightness swings
-  speed: [1.1, 0.2, 3, 0.1],
+  glimmeringPercent: [5, 0, 15, 0.5], // percent of all stars that glimmer
+  strength: [1.7, 0, 3, 0.1], // how far brightness swings
+  speed: [1.5, 0.2, 3, 0.1],
   faintFloor: [0.5, 0, 1, 0.05], // faint glimmering stars are lifted to at least this brightness
+  hoverFlare: [1, 0, 2, 0.05], // how big a project's star flares while its link is hovered
 }
 type GlimmerSettings = Record<keyof typeof GLIMMER_DIALS, number>
+
+/* ---------- Hover flare ----------
+ * The bio links and the canvas don't share a parent below the page, so the
+ * link says which star should flare through this tiny module-level store. */
+let flareTarget: number | null = null
+const flareListeners = new Set<() => void>()
+
+/** Flare the star for side project `index` (0, 1, 2…), or null to let it fade. */
+export function setStarFlare(index: number | null) {
+  if (flareTarget === index) return
+  flareTarget = index
+  for (const listener of flareListeners) listener()
+}
+
+/** Seconds for a flare to mostly arrive, and to mostly fade. */
+const FLARE_IN = 0.12
+const FLARE_OUT = 0.45
+/** Most projects that get a star of their own. */
+const FLARE_SLOTS = 8
+
+/** The stars the projects own: the most prominent ones on the right, clear of
+ * the text, so there are always enough even on a small screen. Kept in sky
+ * order rather than size order, so neighbouring projects aren't neighbouring
+ * stars. */
+function pickFlareStars(stars: Star[], visible: number): number[] {
+  const clear = stars
+    .slice(0, visible)
+    .flatMap((s, i) => (s.x > 0.52 && s.x < 0.95 && s.y > 0.1 && s.y < 0.8 ? [i] : []))
+  const prominence = (i: number) => stars[i].r * stars[i].alpha
+  return clear
+    .sort((a, b) => prominence(b) - prominence(a))
+    .slice(0, FLARE_SLOTS)
+    .sort((a, b) => a - b)
+}
+
+const rgba = (hex: string, alpha: number) => {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
+}
+
+/** A star burning brighter: a soft halo, faint cross spikes, a hot white core. */
+function drawFlare(ctx: CanvasRenderingContext2D, s: Star, x: number, y: number, amount: number, size: number) {
+  const grow = amount * size
+  ctx.save()
+  ctx.globalCompositeOperation = "lighter"
+
+  // Sized off a common radius, so a faint star flares as boldly as a bright one.
+  const r = Math.max(s.r, 1.2)
+  const halo = r * (6 + 22 * grow)
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, halo)
+  glow.addColorStop(0, rgba(s.color, 0.85 * amount))
+  glow.addColorStop(0.15, rgba(s.color, 0.32 * amount))
+  glow.addColorStop(0.45, rgba(s.color, 0.08 * amount))
+  glow.addColorStop(1, rgba(s.color, 0))
+  ctx.fillStyle = glow
+  ctx.beginPath()
+  ctx.arc(x, y, halo, 0, Math.PI * 2)
+  ctx.fill()
+
+  const spike = r * (4 + 20 * grow)
+  const thick = Math.max(0.75, r * 0.45)
+  for (const [dx, dy] of [
+    [1, 0],
+    [0, 1],
+  ]) {
+    const line = ctx.createLinearGradient(x - dx * spike, y - dy * spike, x + dx * spike, y + dy * spike)
+    line.addColorStop(0, rgba(s.color, 0))
+    line.addColorStop(0.5, rgba("#ffffff", 0.9 * amount))
+    line.addColorStop(1, rgba(s.color, 0))
+    ctx.fillStyle = line
+    if (dx) ctx.fillRect(x - spike, y - thick / 2, spike * 2, thick)
+    else ctx.fillRect(x - thick / 2, y - spike, thick, spike * 2)
+  }
+
+  ctx.globalAlpha = amount
+  ctx.fillStyle = "#ffffff"
+  ctx.beginPath()
+  ctx.arc(x, y, r * (1 + 0.6 * grow), 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+}
 
 /** Small deterministic PRNG so the sky is the same on every visit. */
 function mulberry32(seed: number) {
@@ -104,9 +191,12 @@ export function Starfield({ className = "" }: { className?: string }) {
     let height = 0
     let visible = 0
     let frame = 0
+    let flareStars: number[] = []
+    const flare = new Array<number>(FLARE_SLOTS).fill(0)
+    let lastTime = 0
 
     const draw = (time: number) => {
-      const { glimmeringPercent, strength, speed, faintFloor } = settings.current
+      const { glimmeringPercent, strength, speed, faintFloor, hoverFlare } = settings.current
       const chance = glimmerChance(glimmeringPercent / 100)
       const animate = !reduceMotion.matches
       ctx.clearRect(0, 0, width, height)
@@ -140,6 +230,25 @@ export function Starfield({ className = "" }: { className?: string }) {
         if (s.bright) ctx.shadowBlur = 0
       }
       ctx.globalAlpha = 1
+
+      // Ease each project's flare toward on or off. With reduced motion it
+      // simply switches, which is a change in brightness, not movement.
+      const dt = lastTime ? Math.min(0.1, (time - lastTime) / 1000) : 0
+      lastTime = time
+      for (let k = 0; k < FLARE_SLOTS; k++) {
+        const target = flareTarget === k ? 1 : 0
+        if (!animate) flare[k] = target
+        else if (flare[k] !== target) {
+          const tau = target ? FLARE_IN : FLARE_OUT
+          flare[k] += (target - flare[k]) * (1 - Math.exp(-dt / tau))
+          if (Math.abs(target - flare[k]) < 0.002) flare[k] = target
+        }
+        const star = flareStars[k]
+        if (flare[k] > 0 && star !== undefined && hoverFlare > 0) {
+          const s = stars[star]
+          drawFlare(ctx, s, s.x * width, s.y * height, flare[k], hoverFlare)
+        }
+      }
     }
 
     const resize = () => {
@@ -150,6 +259,7 @@ export function Starfield({ className = "" }: { className?: string }) {
       canvas.height = Math.round(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       visible = Math.min(stars.length, Math.round((width * height) / AREA_PER_STAR))
+      flareStars = pickFlareStars(stars, visible)
       draw(performance.now())
     }
 
@@ -163,6 +273,13 @@ export function Starfield({ className = "" }: { className?: string }) {
       else draw(performance.now())
     }
 
+    // Without the animation loop (reduced motion, hidden tab) a flare still
+    // needs drawing when the hovered link changes.
+    const redraw = () => {
+      if (reduceMotion.matches || document.hidden) draw(performance.now())
+    }
+    flareListeners.add(redraw)
+
     const observer = new ResizeObserver(resize)
     observer.observe(canvas)
     resize()
@@ -172,6 +289,7 @@ export function Starfield({ className = "" }: { className?: string }) {
 
     return () => {
       cancelAnimationFrame(frame)
+      flareListeners.delete(redraw)
       observer.disconnect()
       reduceMotion.removeEventListener("change", start)
       document.removeEventListener("visibilitychange", start)

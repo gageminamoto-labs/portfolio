@@ -3,7 +3,7 @@
 import Link from "next/link"
 import * as Dialog from "@radix-ui/react-dialog"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { X } from "lucide-react"
+import { ChevronRight, X } from "lucide-react"
 import useSWR from "swr"
 import { lastOpenedHomeView, setHomeView, useHomeView, type HomeView } from "@/components/home/home-view"
 import { writingFetcher } from "@/components/writing-section"
@@ -27,7 +27,7 @@ export function PanelLink({ view, children }: { view: HomeView; children: React.
       aria-expanded={open}
       aria-controls={open ? PANEL_ID : undefined}
       onClick={() => setHomeView(open ? null : view)}
-      className={`cursor-pointer font-medium transition-colors duration-150 ease-out hover:text-[#97a7e8] aria-expanded:text-white ${focusRing}`}
+      className={`cursor-pointer transition-colors duration-150 ease-out hover:text-[#97a7e8] aria-expanded:text-white ${focusRing}`}
     >
       {children}
     </button>
@@ -52,7 +52,7 @@ function RichText({ text }: { text: string }) {
           key={index}
           href={match[2]}
           {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className={`font-medium text-white underline decoration-white/25 underline-offset-[3px] transition-colors hover:decoration-white/70 ${focusRing}`}
+          className={`font-medium text-white underline decoration-transparent decoration-1 underline-offset-[0.2em] transition-[text-decoration-color] duration-150 ease-out hover:decoration-white/50 ${focusRing}`}
         >
           {match[1]}
         </a>,
@@ -108,7 +108,7 @@ function AboutContent() {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`transition-colors hover:text-white ${focusRing}`}
+                  className={`hover:text-white ${focusRing}`}
                 >
                   {label}
                 </a>
@@ -125,8 +125,21 @@ function AboutContent() {
         ))}
       </AboutSection>
       <AboutSection title="Features">
-        {aboutSections.features.map((item) => (
-          <li key={item}>{item}</li>
+        {aboutSections.features.map(({ name, url }) => (
+          <li key={name}>
+            {url ? (
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`hover:text-white ${focusRing}`}
+              >
+                {name}
+              </a>
+            ) : (
+              name
+            )}
+          </li>
         ))}
       </AboutSection>
     </div>
@@ -175,7 +188,7 @@ function WritingContent() {
         <li key={post.id}>
           <Link
             href={`/writing/${post.slug}?from=home`}
-            className={`group -mx-2 flex items-baseline justify-between gap-3 px-2 py-2 transition-colors hover:bg-white/5 ${focusRing}`}
+            className={`group -mx-2 flex items-baseline justify-between gap-3 px-2 py-2 hover:bg-white/5 ${focusRing}`}
           >
             <span className="min-w-0 text-white/90 group-hover:text-white">{post.title}</span>
             <span className="shrink-0 text-[13px] text-white/45 tabular-nums">{formatDate(post.date)}</span>
@@ -188,8 +201,8 @@ function WritingContent() {
 
 /* ---------- Panel ---------- */
 
-const MORE: Record<HomeView, { href: string; label: string }> = {
-  about: { href: "/about", label: "Full about page" },
+/** A link at the bottom of a panel to the full page, where there is one worth sending people to. */
+const MORE: Partial<Record<HomeView, { href: string; label: string }>> = {
   writing: { href: "/writing", label: "All writing" },
 }
 
@@ -203,6 +216,7 @@ export function HomePanel() {
   const view = useHomeView()
   const reduceMotion = useReducedMotion()
   const close = () => setHomeView(null)
+  const more = view ? MORE[view] : undefined
 
   return (
     <Dialog.Root open={view !== null} onOpenChange={(open) => !open && close()} modal={false}>
@@ -242,19 +256,22 @@ export function HomePanel() {
                   <Dialog.Title className="text-[15px] font-semibold">{TITLES[view]}</Dialog.Title>
                   <Dialog.Close
                     aria-label="Close"
-                    className={`grid size-8 cursor-pointer place-items-center text-white/60 transition-colors hover:bg-white/10 hover:text-white ${focusRing} rounded-full`}
+                    className={`grid size-8 cursor-pointer place-items-center text-white/60 hover:bg-white/10 hover:text-white ${focusRing} rounded-full`}
                   >
                     <X className="size-4" aria-hidden="true" />
                   </Dialog.Close>
                 </div>
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 pb-5">
                   {view === "about" ? <AboutContent /> : <WritingContent />}
-                  <Link
-                    href={MORE[view].href}
-                    className={`mt-6 inline-flex text-[14px] font-medium text-[#8d9be0] transition-colors hover:text-[#b4c0f0] ${focusRing}`}
-                  >
-                    {MORE[view].label} →
-                  </Link>
+                  {more && (
+                    <Link
+                      href={more.href}
+                      className={`mt-6 inline-flex items-center gap-0.5 text-[14px] font-medium text-[#8d9be0] hover:text-[#b4c0f0] ${focusRing}`}
+                    >
+                      {more.label}
+                      <ChevronRight className="size-[1.1em]" aria-hidden="true" />
+                    </Link>
+                  )}
                 </div>
               </motion.div>
             </Dialog.Content>
