@@ -5,7 +5,8 @@ import { useEffect, useRef } from "react"
 /* A quiet night sky drawn in code: many faint pinpricks, a few brighter
  * stars with a soft glow, scattered at random. Stars sit at fixed fractions
  * of the screen (from a seeded random), so resizing keeps the same sky.
- * Bright stars twinkle slowly unless reduced motion is on. */
+ * About 2% of the stars glimmer: an uneven flicker in brightness, like
+ * starlight through moving air, unless reduced motion is on. */
 
 type Star = {
   x: number // 0–1 across
@@ -16,12 +17,19 @@ type Star = {
   bright: boolean
   phase: number
   speed: number
+  glimmer: boolean
 }
 
 const COLORS = ["#ffffff", "#dfe5ff", "#c3cfff", "#9fb2ff", "#8aa0ff"]
 /** Roughly one star per this many square CSS pixels. */
 const AREA_PER_STAR = 3200
 const BRIGHT_SHARE = 0.035
+/** Share of all stars that glimmer. Brighter stars are likelier to, as in a
+ * real sky, where twinkling is easiest to see on the bright ones. */
+const GLIMMER_SHARE = 0.02
+const BRIGHT_GLIMMER_CHANCE = 0.25
+const DIM_GLIMMER_CHANCE =
+  (GLIMMER_SHARE - BRIGHT_SHARE * BRIGHT_GLIMMER_CHANCE) / (1 - BRIGHT_SHARE)
 
 /** Small deterministic PRNG so the sky is the same on every visit. */
 function mulberry32(seed: number) {
@@ -36,9 +44,12 @@ function mulberry32(seed: number) {
 
 function makeStars(count: number): Star[] {
   const rand = mulberry32(1440)
+  // A separate sequence picks the glimmering stars, so the sky itself stays put.
+  const pick = mulberry32(2026)
   return Array.from({ length: count }, () => {
     const bright = rand() < BRIGHT_SHARE
-    return {
+    const glimmer = pick() < (bright ? BRIGHT_GLIMMER_CHANCE : DIM_GLIMMER_CHANCE)
+    const star: Star = {
       x: rand(),
       y: rand(),
       r: bright ? 1.1 + rand() * 0.9 : 0.35 + rand() ** 2 * 0.85,
@@ -47,7 +58,11 @@ function makeStars(count: number): Star[] {
       bright,
       phase: rand() * Math.PI * 2,
       speed: 0.4 + rand() * 0.8,
+      glimmer,
     }
+    // A glimmer on the faintest stars would be invisible, so lift them a little.
+    if (glimmer) star.alpha = Math.max(star.alpha, 0.5)
+    return star
   })
 }
 
@@ -71,20 +86,26 @@ export function Starfield({ className = "" }: { className?: string }) {
       ctx.clearRect(0, 0, width, height)
       for (let i = 0; i < visible; i++) {
         const s = stars[i]
-        const twinkle =
-          s.bright && !reduceMotion.matches
-            ? 0.7 + 0.3 * Math.sin(time * 0.001 * s.speed + s.phase)
-            : 1
+        // Three out-of-step waves add up to a flicker that never quite repeats.
+        let twinkle = 1
+        if (s.glimmer && !reduceMotion.matches) {
+          const t = time * 0.001 * s.speed
+          twinkle =
+            1 +
+            0.14 * Math.sin(t * 1.7 + s.phase) +
+            0.09 * Math.sin(t * 4.1 + s.phase * 2.3) +
+            0.05 * Math.sin(t * 9.3 + s.phase * 3.7)
+        }
         const x = s.x * width
         const y = s.y * height
-        ctx.globalAlpha = s.alpha * twinkle
+        ctx.globalAlpha = Math.min(1, s.alpha * twinkle)
         ctx.fillStyle = s.color
         if (s.bright) {
           ctx.shadowColor = s.color
-          ctx.shadowBlur = s.r * 5
+          ctx.shadowBlur = s.r * 5 * twinkle
         }
         ctx.beginPath()
-        ctx.arc(x, y, s.r, 0, Math.PI * 2)
+        ctx.arc(x, y, s.r * (0.94 + 0.06 * twinkle), 0, Math.PI * 2)
         ctx.fill()
         if (s.bright) ctx.shadowBlur = 0
       }
