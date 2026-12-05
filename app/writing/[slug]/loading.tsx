@@ -10,7 +10,7 @@ export default function LoadingArticle() {
       className={`${FLUID_TYPE} ${PAGE_PADDING_X} ${PAGE_PADDING_TOP} ${PAGE_PADDING_BOTTOM} flex min-h-svh flex-col gap-[3em]`}
     >
       <NightSkyHeader />
-      <main id="main-content" className="min-w-0 max-w-[36rem]">
+      <main id="main-content" className="mx-auto w-full min-w-0 max-w-[36rem]">
         <header className="mb-12 flex flex-col gap-[0.75em]">
           <nav className="mb-[0.5em] flex items-center justify-between">
             <BackLink href="/writing">Writing</BackLink>

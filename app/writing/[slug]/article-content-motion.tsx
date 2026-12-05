@@ -55,8 +55,10 @@ export function ArticleContentMotion({
         <NightSkyHeader />
       </motion.div>
 
-      <div className="xl:grid xl:grid-cols-[minmax(0,36rem)_15rem] xl:items-start xl:gap-16">
-        <motion.main id="main-content" variants={item} className="min-w-0 max-w-[36rem]">
+      {/* The article sits in the middle of the page; on wide screens the
+          contents list hangs off to its right. */}
+      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,36rem)_minmax(0,1fr)] xl:items-start xl:gap-16">
+        <motion.main id="main-content" variants={item} className="mx-auto w-full min-w-0 max-w-[36rem] xl:col-start-2">
           <header className="mb-12 flex flex-col gap-[0.75em]">
             <nav className="mb-[0.5em] flex items-center justify-between">
               <Suspense fallback={<BackLink href="/writing">Writing</BackLink>}>
@@ -87,7 +89,7 @@ export function ArticleContentMotion({
           {(prevPost || nextPost) && <ArticleFooter prevPost={prevPost} nextPost={nextPost} />}
         </motion.main>
         {headings.length > 0 && (
-          <motion.aside variants={item} className="hidden xl:sticky xl:top-12 xl:block">
+          <motion.aside variants={item} className="hidden max-w-[15rem] xl:sticky xl:top-12 xl:col-start-3 xl:block">
             <TableOfContents headings={headings} variant="list" />
           </motion.aside>
         )}

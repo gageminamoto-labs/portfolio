@@ -11,7 +11,7 @@ export default function LoadingWriting() {
       className={`${FLUID_TYPE} ${PAGE_PADDING_X} ${PAGE_PADDING_TOP} ${PAGE_PADDING_BOTTOM} flex min-h-svh flex-col gap-[4em]`}
     >
       <NightSkyHeader />
-      <div className="flex max-w-[34em] flex-col gap-[2.5em] leading-[1.6]">
+      <div className="mx-auto flex w-full max-w-[34em] flex-col gap-[2.5em] leading-[1.6]">
         <h1 className="font-semibold">Writing</h1>
         <div className="flex flex-col gap-[0.4em]" aria-busy="true" aria-label="Loading posts">
           <div className="h-[1em] w-[5em] animate-pulse rounded-sm bg-white/10 motion-reduce:animate-none" />

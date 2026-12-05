@@ -21,7 +21,7 @@ export function ArticleUnavailable({ timedOut = false }: { timedOut?: boolean })
       <motion.div variants={item}>
         <NightSkyHeader />
       </motion.div>
-      <motion.div variants={item} className="max-w-[36rem]">
+      <motion.div variants={item} className="mx-auto w-full max-w-[36rem]">
         <h1 className="text-[1.5em] font-semibold leading-[1.2] tracking-tight">
           {timedOut ? "Article is taking too long to load" : "Article unavailable"}
         </h1>

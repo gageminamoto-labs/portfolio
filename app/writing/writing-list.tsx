@@ -151,7 +151,7 @@ export function WritingList({ initialPosts }: WritingListProps) {
         <NightSkyHeader />
       </motion.div>
 
-      <motion.div variants={item} className="flex max-w-[34em] flex-col gap-[2.5em] leading-[1.6]">
+      <motion.div variants={item} className="mx-auto flex w-full max-w-[34em] flex-col gap-[2.5em] leading-[1.6]">
         <h1 className="font-semibold">Writing</h1>
 
         <Group label="Resources">

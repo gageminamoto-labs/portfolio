@@ -21,7 +21,7 @@ export default function ArticleNotFound() {
       <motion.div variants={item}>
         <NightSkyHeader />
       </motion.div>
-      <motion.div variants={item} className="max-w-[36rem]">
+      <motion.div variants={item} className="mx-auto w-full max-w-[36rem]">
         <h1 className="text-[1.5em] font-semibold leading-[1.2] tracking-tight">Article not found</h1>
         <p className="mt-4 text-base text-muted-foreground">This article may have moved or is no longer published.</p>
         <Link href="/writing" className="mt-6 inline-block text-base font-semibold text-white underline decoration-transparent decoration-1 underline-offset-[0.2em] transition-[text-decoration-color] duration-150 ease-out hover:decoration-white/50">Back to writing</Link>
