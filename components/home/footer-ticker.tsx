@@ -105,7 +105,35 @@ function shuffled<T extends { key: string }>(items: T[], seed: number): T[] {
   return [...items].sort((a, b) => score(a.key) - score(b.key))
 }
 
-const FOOTER_DIALS: { status: SelectConfig; rotate: boolean; seconds: [number, number, number, number] } = {
+/** Every line the footer can show, for the DialKit "Line" picker. */
+const LINE_OPTIONS = [
+  { value: "rotate", label: "Rotate all" },
+  { value: "github", label: "GitHub status" },
+  { value: "time", label: "Honolulu time" },
+  { value: "timezone", label: "Time zone gap" },
+  { value: "pushes", label: "Pushes this week" },
+  { value: "busiest", label: "Busiest repo" },
+  { value: "writing", label: "Latest writing" },
+  { value: "building", label: "Currently building" },
+  { value: "fresh", label: "Page refreshed" },
+  { value: "stars", label: "Star count" },
+]
+
+/* Sample data so a line can be previewed when its live data is missing
+ * (GitHub unreachable, no Notion keys locally). Only used while pinned. */
+const SAMPLE_WEEK: GitHubWeek = {
+  pushes: 12,
+  busiestRepo: { name: "portfolio", url: "https://github.com/gageminamoto/portfolio" },
+}
+const SAMPLE_POST: LatestPost = { title: "Sample post title", slug: "sample" }
+
+const FOOTER_DIALS: {
+  line: SelectConfig
+  status: SelectConfig
+  rotate: boolean
+  seconds: [number, number, number, number]
+} = {
+  line: { type: "select", options: LINE_OPTIONS, default: "rotate" },
   status: { type: "select", options: STATUS_OPTIONS, default: "live" },
   rotate: true,
   seconds: [5, 2, 15, 0.5],
@@ -119,9 +147,9 @@ const FOOTER_DIALS: { status: SelectConfig; rotate: boolean; seconds: [number, n
  */
 export function FooterTicker({
   activity: liveActivity,
-  githubWeek,
-  latestPost,
-  building,
+  githubWeek: liveWeek,
+  latestPost: livePost,
+  building: liveBuilding,
   generatedAt,
 }: {
   activity: LatestActivity
@@ -132,6 +160,12 @@ export function FooterTicker({
 }) {
   const dials = useDialKit("Footer", FOOTER_DIALS)
   const activity = previewActivity(liveActivity, dials.status)
+  // Previewing a status holds the footer on the GitHub line.
+  const pinned = dials.status !== "live" ? "github" : dials.line !== "rotate" ? dials.line : null
+  const githubWeek =
+    liveWeek ?? (pinned === "pushes" || pinned === "busiest" ? SAMPLE_WEEK : null)
+  const latestPost = livePost ?? (pinned === "writing" ? SAMPLE_POST : null)
+  const building = liveBuilding ?? (pinned === "building" ? "Sample project" : null)
   const now = useNow()
   const stars = useStarCount()
   const reduceMotion = useReducedMotion()
@@ -203,9 +237,7 @@ export function FooterTicker({
     return [github, ...shuffled(rest, seed)]
   }, [activity, githubWeek, latestPost, building, now, stars, generatedAt, seed])
 
-  // Previewing a status in DialKit holds the footer on it.
-  const previewing = dials.status !== "live"
-  const running = dials.rotate && !paused && !previewing && items.length > 1
+  const running = dials.rotate && !paused && !pinned && items.length > 1
   useEffect(() => {
     if (!running) return
     const id = window.setInterval(() => {
@@ -214,7 +246,10 @@ export function FooterTicker({
     return () => window.clearInterval(id)
   }, [running, dials.seconds])
 
-  const item = previewing ? items[0] : items[index % items.length]
+  // A pinned line that isn't ready yet (time and stars wait for the browser) falls back to GitHub.
+  const item = pinned
+    ? (items.find((i) => i.key === pinned) ?? items[0])
+    : items[index % items.length]
   // Long lines wrap on phones rather than cutting off the punchline.
   const className = "inline-flex max-w-full items-start gap-[0.333em] leading-[1.2] text-[#7a8cdb] [&>svg]:mt-[0.1em] [&>img]:mt-[0.1em]"
   const interactive = `${className} rounded-sm transition-colors duration-150 ease-out hover:text-[#a3b1ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7a8cdb] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0d1530]`
