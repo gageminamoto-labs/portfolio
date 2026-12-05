@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { Clock, FolderGit2, GitCommitHorizontal, Globe, Hammer, PenLine, RefreshCw, Star } from "lucide-react"
+import { Clock, Eye, FolderGit2, GitCommitHorizontal, Globe, Hammer, PenLine, Star } from "lucide-react"
 import { useDialKit, type SelectConfig } from "dialkit"
 import {
   ActivityIcon,
@@ -61,28 +61,19 @@ function timeAgo(from: number, now: number): string {
 }
 
 function honoluluTime(now: number) {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const time = new Intl.DateTimeFormat("en-US", {
     timeZone: HONOLULU,
     hour: "numeric",
     minute: "2-digit",
-    weekday: "short",
     hourCycle: "h12",
-  }).formatToParts(now)
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
-  const hour24 = Number(
-    new Intl.DateTimeFormat("en-US", { timeZone: HONOLULU, hour: "numeric", hourCycle: "h23" }).format(now),
-  )
-  const weekend = get("weekday") === "Sat" || get("weekday") === "Sun"
-  const mood =
-    hour24 < 7 || hour24 >= 23
-      ? "probably asleep"
-      : weekend
-        ? "weekend mode"
-        : hour24 >= 9 && hour24 < 17
-          ? "at my desk"
-          : "off the clock"
-  return `${get("hour")}:${get("minute")} ${get("dayPeriod").toLowerCase()} in Honolulu, ${mood}`
+  })
+    .format(now)
+    .replace(/\s?([AP]M)$/, (_, period: string) => ` ${period.toLowerCase()}`)
+  return `${time} in Honolulu`
 }
+
+/** True when the visitor's own clock is set to Hawaiʻi time. */
+const inHawaii = () => Intl.DateTimeFormat().resolvedOptions().timeZone === HONOLULU
 
 function timeZoneGap(): string {
   const visitor = -new Date().getTimezoneOffset() / 60
@@ -114,8 +105,8 @@ const LINE_OPTIONS = [
   { value: "pushes", label: "Pushes this week" },
   { value: "busiest", label: "Busiest repo" },
   { value: "writing", label: "Latest writing" },
-  { value: "building", label: "Currently building" },
-  { value: "fresh", label: "Page refreshed" },
+  { value: "building", label: "Working on" },
+  { value: "visits", label: "Total visits" },
   { value: "stars", label: "Star count" },
 ]
 
@@ -126,6 +117,37 @@ const SAMPLE_WEEK: GitHubWeek = {
   busiestRepo: { name: "portfolio", url: "https://github.com/gageminamoto/portfolio" },
 }
 const SAMPLE_POST: LatestPost = { title: "Sample post title", slug: "sample" }
+const SAMPLE_VISITS = 1234
+
+/* ---------- Visits ---------- */
+
+const VISITED_KEY = "home-visit-counted"
+
+/** Total visits. Counts this visit once per browser session; null until loaded or if counting is off. */
+function useVisits() {
+  const [visits, setVisits] = useState<number | null>(null)
+  useEffect(() => {
+    let counted = false
+    try {
+      counted = sessionStorage.getItem(VISITED_KEY) === "1"
+      sessionStorage.setItem(VISITED_KEY, "1")
+    } catch {
+      // Storage can be blocked; then every visit just reads the total.
+      counted = true
+    }
+    let cancelled = false
+    fetch("/api/visits", { method: counted ? "GET" : "POST" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { visits: number | null } | null) => {
+        if (!cancelled && typeof data?.visits === "number" && data.visits > 0) setVisits(data.visits)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  return visits
+}
 
 const FOOTER_DIALS: {
   line: SelectConfig
@@ -149,14 +171,13 @@ export function FooterTicker({
   activity: liveActivity,
   githubWeek: liveWeek,
   latestPost: livePost,
-  building: liveBuilding,
-  generatedAt,
+  workingOn: liveWorkingOn,
 }: {
   activity: LatestActivity
   githubWeek: GitHubWeek | null
   latestPost: LatestPost | null
-  building: string | null
-  generatedAt: number
+  /** "Working on …" line, from Linear or else the project marked as building. */
+  workingOn: string | null
 }) {
   const dials = useDialKit("Footer", FOOTER_DIALS)
   const activity = previewActivity(liveActivity, dials.status)
@@ -165,7 +186,9 @@ export function FooterTicker({
   const githubWeek =
     liveWeek ?? (pinned === "pushes" || pinned === "busiest" ? SAMPLE_WEEK : null)
   const latestPost = livePost ?? (pinned === "writing" ? SAMPLE_POST : null)
-  const building = liveBuilding ?? (pinned === "building" ? "Sample project" : null)
+  const workingOn = liveWorkingOn ?? (pinned === "building" ? "Working on a sample project" : null)
+  const liveVisits = useVisits()
+  const visits = liveVisits ?? (pinned === "visits" ? SAMPLE_VISITS : null)
   const now = useNow()
   const stars = useStarCount()
   const reduceMotion = useReducedMotion()
@@ -178,7 +201,7 @@ export function FooterTicker({
     const github: TickerItem = {
       key: "github",
       icon: <ActivityIcon kind={activity.kind} />,
-      text: activity.at && now ? `${status} · ${timeAgo(Date.parse(activity.at), now)}` : status,
+      text: activity.at && now ? `${status} ${timeAgo(Date.parse(activity.at), now)}` : status,
       href: activity.url,
       detail: activity.detail ? `Latest GitHub activity: ${status}, ${activity.detail}` : undefined,
     }
@@ -188,7 +211,7 @@ export function FooterTicker({
       rest.push({
         key: "pushes",
         icon: <GitCommitHorizontal className="size-[1em] shrink-0" aria-hidden="true" />,
-        text: `Pushed code ${githubWeek.pushes} time${githubWeek.pushes === 1 ? "" : "s"} this week`,
+        text: `Pushed ${githubWeek.pushes} time${githubWeek.pushes === 1 ? "" : "s"} this week`,
         href: "https://github.com/gageminamoto",
       })
     }
@@ -208,23 +231,35 @@ export function FooterTicker({
         href: `/writing/${latestPost.slug}?from=home`,
       })
     }
-    if (building) {
+    if (workingOn) {
       rest.push({
         key: "building",
         icon: <Hammer className="size-[1em] shrink-0" aria-hidden="true" />,
-        text: `Currently building ${building}`,
+        text: workingOn,
+      })
+    }
+    if (visits) {
+      rest.push({
+        key: "visits",
+        icon: <Eye className="size-[1em] shrink-0" aria-hidden="true" />,
+        text: `${visits.toLocaleString()} total visits`,
       })
     }
     // These need the visitor's clock and screen, so they join after load.
     if (now) {
       rest.push(
         { key: "time", icon: <Clock className="size-[1em] shrink-0" aria-hidden="true" />, text: honoluluTime(now) },
-        { key: "timezone", icon: <Globe className="size-[1em] shrink-0" aria-hidden="true" />, text: timeZoneGap() },
-        {
-          key: "fresh",
-          icon: <RefreshCw className="size-[1em] shrink-0" aria-hidden="true" />,
-          text: `This page last refreshed ${timeAgo(generatedAt, now)}`,
-        },
+        inHawaii()
+          ? {
+              key: "timezone",
+              icon: (
+                <span className="w-[1em] shrink-0 text-center leading-none" aria-hidden="true">
+                  🤙
+                </span>
+              ),
+              text: "Howzit, brah?",
+            }
+          : { key: "timezone", icon: <Globe className="size-[1em] shrink-0" aria-hidden="true" />, text: timeZoneGap() },
       )
     }
     if (stars) {
@@ -235,7 +270,7 @@ export function FooterTicker({
       })
     }
     return [github, ...shuffled(rest, seed)]
-  }, [activity, githubWeek, latestPost, building, now, stars, generatedAt, seed])
+  }, [activity, githubWeek, latestPost, workingOn, visits, now, stars, seed])
 
   const running = dials.rotate && !paused && !pinned && items.length > 1
   useEffect(() => {
@@ -251,7 +286,7 @@ export function FooterTicker({
     ? (items.find((i) => i.key === pinned) ?? items[0])
     : items[index % items.length]
   // Long lines wrap on phones rather than cutting off the punchline.
-  const className = "inline-flex max-w-full items-start gap-[0.333em] leading-[1.2] text-[#7a8cdb] [&>svg]:mt-[0.1em] [&>img]:mt-[0.1em]"
+  const className = "inline-flex max-w-full items-start gap-[0.333em] leading-[1.2] text-[#7a8cdb] [&>svg]:mt-[0.1em] [&>img]:mt-[0.1em] [&>span:first-child]:mt-[0.1em]"
   const interactive = `${className} rounded-sm transition-colors duration-150 ease-out hover:text-[#a3b1ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7a8cdb] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0d1530]`
   const content = (
     <>

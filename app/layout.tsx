@@ -17,8 +17,8 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jet
 const albertSans = Albert_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-albert" })
 const enableAgentation = process.env.NEXT_PUBLIC_ENABLE_AGENTATION !== "false"
 const isDev = process.env.NODE_ENV === "development"
-// DialKit tuning panels show locally and on Vercel preview deployments, never
-// on the live site. Agentation needs its local helper, so it stays dev-only.
+// DialKit and Agentation show locally and on Vercel preview deployments, never
+// on the live site. Agentation only talks to its local helper in development.
 const showDevPanels = isDev || process.env.VERCEL_ENV === "preview"
 
 export const metadata: Metadata = {
@@ -100,7 +100,7 @@ export default function RootLayout({
         <Analytics />
         <SpeedInsights />
         {showDevPanels && (
-          <DevPanels agentation={isDev && enableAgentation} />
+          <DevPanels agentation={!enableAgentation ? false : isDev ? "local" : "preview"} />
         )}
       </body>
     </html>

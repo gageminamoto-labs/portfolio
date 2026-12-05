@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { NightSkyHome } from "@/components/layouts/night-sky-home"
 import { fetchGitHubWeek, fetchLatestActivity } from "@/lib/github-activity"
+import { fetchCurrentLinearWork } from "@/lib/linear"
 import { fetchCachedAllPosts, isWritingConfigured } from "@/lib/notion"
 import { JsonLd, siteJsonLd } from "@/lib/json-ld"
 import { SITE_DESCRIPTION, SITE_NAME, pageMetadata } from "@/lib/site"
@@ -35,11 +36,11 @@ function renderedAt() {
 }
 
 export default async function Page() {
-  const generatedAt = renderedAt()
-  const [activity, githubWeek, latestPost] = await Promise.all([
+  const [activity, githubWeek, latestPost, linearWork] = await Promise.all([
     fetchLatestActivity(),
-    fetchGitHubWeek(generatedAt),
+    fetchGitHubWeek(renderedAt()),
     fetchLatestPost(),
+    fetchCurrentLinearWork(),
   ])
   return (
     <>
@@ -48,7 +49,7 @@ export default async function Page() {
         activity={activity}
         githubWeek={githubWeek}
         latestPost={latestPost}
-        generatedAt={generatedAt}
+        linearWork={linearWork}
       />
     </>
   )

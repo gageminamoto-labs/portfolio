@@ -67,8 +67,27 @@ function RichText({ text }: { text: string }) {
   return <>{parts}</>
 }
 
+/** Display names where the panel's wording differs from the timeline entry. */
+const DISPLAY_NAMES: Record<string, string> = {
+  "Umi Language Learning App": "Umi Language Learning",
+  "University of Hawai'i Esports": "University of Hawaiʻi Esports",
+}
+
+function AboutSection({ title, children }: { title: string; children: React.ReactNode }) {
+  const id = `home-panel-${title.toLowerCase()}`
+  return (
+    <section aria-labelledby={id} className="grid grid-cols-[5.5rem_1fr] gap-x-4">
+      <h3 id={id} className="text-[13px] leading-[1.7] text-white/90">
+        {title}
+      </h3>
+      <ul className="flex flex-col text-[13px] leading-[1.7] text-white/55">{children}</ul>
+    </section>
+  )
+}
+
 function AboutContent() {
-  const { extendedBio, timeline } = portfolioData
+  const { extendedBio, aboutSections, timeline } = portfolioData
+  const linkFor = (name: string) => timeline.find((item) => item.company === name)?.url
   return (
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-3.5 text-white/85">
@@ -78,40 +97,38 @@ function AboutContent() {
           </p>
         ))}
       </div>
-      <section aria-labelledby="home-panel-experience" className="flex flex-col gap-2">
-        <h3 id="home-panel-experience" className="text-[13px] font-medium text-[#8d9be0]">
-          Experience
-        </h3>
-        <ul className="flex flex-col">
-          {timeline.map((item) => {
-            const row = (
-              <>
-                <span className="min-w-0 truncate">
-                  <span className="text-white">{item.company}</span>
-                  <span className="text-white/55"> · {item.role}</span>
-                </span>
-                <span className="shrink-0 text-[13px] text-white/45 tabular-nums">{item.period}</span>
-              </>
-            )
-            return (
-              <li key={`${item.company}-${item.period}`}>
-                {item.url ? (
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`-mx-2 flex items-baseline justify-between gap-3 px-2 py-1.5 transition-colors hover:bg-white/5 ${focusRing}`}
-                  >
-                    {row}
-                  </a>
-                ) : (
-                  <div className="flex items-baseline justify-between gap-3 py-1.5">{row}</div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      </section>
+      <AboutSection title="Experience">
+        {aboutSections.experience.map((name) => {
+          const url = linkFor(name)
+          const label = DISPLAY_NAMES[name] ?? name
+          return (
+            <li key={name}>
+              {url ? (
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`transition-colors hover:text-white ${focusRing}`}
+                >
+                  {label}
+                </a>
+              ) : (
+                label
+              )}
+            </li>
+          )
+        })}
+      </AboutSection>
+      <AboutSection title="Expertise">
+        {aboutSections.expertise.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </AboutSection>
+      <AboutSection title="Features">
+        {aboutSections.features.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </AboutSection>
     </div>
   )
 }

@@ -42,15 +42,21 @@ export function NightSkyHome({
   activity,
   githubWeek,
   latestPost,
-  generatedAt,
+  linearWork,
 }: {
   activity: LatestActivity
   githubWeek: GitHubWeek | null
   latestPost: LatestPost | null
-  generatedAt: number
+  /** Title of the in-progress Linear issue to show, if any. */
+  linearWork: string | null
 }) {
   const { name, socials, email, projects } = portfolioData
-  const building = projects.find((p) => p.status === "building")?.name ?? null
+  const building = projects.find((p) => p.status === "building")?.name
+  const workingOn = linearWork
+    ? `Working on ${linearWork}`
+    : building
+      ? `Currently building ${building}`
+      : null
   const twitter = socials.find((s) => s.platform === "twitter")
   const linkedin = socials.find((s) => s.platform === "linkedin")
 
@@ -124,8 +130,7 @@ export function NightSkyHome({
             activity={activity}
             githubWeek={githubWeek}
             latestPost={latestPost}
-            building={building}
-            generatedAt={generatedAt}
+            workingOn={workingOn}
           />
         </footer>
       </main>
