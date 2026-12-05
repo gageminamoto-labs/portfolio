@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { Clock, Globe, Hammer, PenLine, RefreshCw, Sparkles, Star } from "lucide-react"
+import { Clock, FolderGit2, GitCommitHorizontal, Globe, Hammer, PenLine, RefreshCw, Star } from "lucide-react"
 import { useDialKit, type SelectConfig } from "dialkit"
 import {
   ActivityIcon,
@@ -12,7 +12,7 @@ import {
   previewActivity,
 } from "@/components/home/activity"
 import type { LatestActivity } from "@/lib/activity-kinds"
-import { HOME_FACTS } from "@/lib/home-facts"
+import type { GitHubWeek } from "@/lib/github-activity"
 
 export interface LatestPost {
   title: string
@@ -113,17 +113,19 @@ const FOOTER_DIALS: { status: SelectConfig; rotate: boolean; seconds: [number, n
 
 /**
  * The homepage footer: one line that rotates through the latest GitHub
- * status, the time in Honolulu, the newest writing and project, a few live
- * numbers and some silly facts. It starts on the GitHub status, pauses while
+ * status, the time in Honolulu, the newest writing and project, and a few
+ * live numbers. It starts on the GitHub status, pauses while
  * hovered or focused, and a click on a non-link line skips ahead.
  */
 export function FooterTicker({
   activity: liveActivity,
+  githubWeek,
   latestPost,
   building,
   generatedAt,
 }: {
   activity: LatestActivity
+  githubWeek: GitHubWeek | null
   latestPost: LatestPost | null
   building: string | null
   generatedAt: number
@@ -147,12 +149,23 @@ export function FooterTicker({
       detail: activity.detail ? `Latest GitHub activity: ${status}, ${activity.detail}` : undefined,
     }
 
-    const rest: TickerItem[] = HOME_FACTS.map((fact, i) => ({
-      key: `fact-${i}`,
-      icon: <Sparkles className="size-[1em] shrink-0" aria-hidden="true" />,
-      text: fact.text,
-      href: fact.href,
-    }))
+    const rest: TickerItem[] = []
+    if (githubWeek && githubWeek.pushes > 0) {
+      rest.push({
+        key: "pushes",
+        icon: <GitCommitHorizontal className="size-[1em] shrink-0" aria-hidden="true" />,
+        text: `Pushed code ${githubWeek.pushes} time${githubWeek.pushes === 1 ? "" : "s"} this week`,
+        href: "https://github.com/gageminamoto",
+      })
+    }
+    if (githubWeek?.busiestRepo) {
+      rest.push({
+        key: "busiest",
+        icon: <FolderGit2 className="size-[1em] shrink-0" aria-hidden="true" />,
+        text: `Spent most of this week in ${githubWeek.busiestRepo.name}`,
+        href: githubWeek.busiestRepo.url,
+      })
+    }
     if (latestPost) {
       rest.push({
         key: "writing",
@@ -188,7 +201,7 @@ export function FooterTicker({
       })
     }
     return [github, ...shuffled(rest, seed)]
-  }, [activity, latestPost, building, now, stars, generatedAt, seed])
+  }, [activity, githubWeek, latestPost, building, now, stars, generatedAt, seed])
 
   // Previewing a status in DialKit holds the footer on it.
   const previewing = dials.status !== "live"

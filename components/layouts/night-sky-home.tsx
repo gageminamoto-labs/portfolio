@@ -4,6 +4,7 @@ import { HomePanel, PanelLink } from "@/components/home/home-panel"
 import { OnlineDot } from "@/components/home/online-dot"
 import { Starfield } from "@/components/home/starfield"
 import type { LatestActivity } from "@/lib/activity-kinds"
+import type { GitHubWeek } from "@/lib/github-activity"
 import { portfolioData } from "@/lib/portfolio-data"
 
 /* Designed at 1920×1080 with 24px type. Everything below is sized in em off
@@ -39,10 +40,12 @@ function SocialLink({ href, children }: { href: string; children: React.ReactNod
 
 export function NightSkyHome({
   activity,
+  githubWeek,
   latestPost,
   generatedAt,
 }: {
   activity: LatestActivity
+  githubWeek: GitHubWeek | null
   latestPost: LatestPost | null
   generatedAt: number
 }) {
@@ -119,6 +122,7 @@ export function NightSkyHome({
         <footer>
           <FooterTicker
             activity={activity}
+            githubWeek={githubWeek}
             latestPost={latestPost}
             building={building}
             generatedAt={generatedAt}

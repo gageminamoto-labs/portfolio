@@ -142,3 +142,32 @@ export async function fetchLatestActivity(): Promise<LatestActivity> {
   }
   return { kind: "unavailable" }
 }
+
+export interface GitHubWeek {
+  /** Pushes to public repos in the last seven days. */
+  pushes: number
+  /** The public repo with the most activity in the last seven days. */
+  busiestRepo: { name: string; url: string } | null
+}
+
+/** A summary of the last seven days of public GitHub activity, or null if GitHub can't be reached. */
+export async function fetchGitHubWeek(now: number): Promise<GitHubWeek | null> {
+  // Same request as fetchLatestActivity, so Next.js serves it from one cached fetch.
+  const events = await getJson<(GitHubEvent & { created_at?: string })[]>(
+    `/users/${GITHUB_USERNAME}/events/public?per_page=50`,
+  )
+  if (!Array.isArray(events)) return null
+
+  const weekAgo = now - 7 * 24 * 60 * 60 * 1000
+  const recent = events.filter((e) => e.created_at && Date.parse(e.created_at) >= weekAgo)
+  const counts = new Map<string, number>()
+  for (const event of recent) {
+    const repo = event.repo?.name
+    if (repo) counts.set(repo, (counts.get(repo) ?? 0) + 1)
+  }
+  const [busiest] = [...counts.entries()].sort((a, b) => b[1] - a[1])
+  return {
+    pushes: recent.filter((e) => e.type === "PushEvent").length,
+    busiestRepo: busiest ? { name: shortRepo(busiest[0]), url: `https://github.com/${busiest[0]}` } : null,
+  }
+}
