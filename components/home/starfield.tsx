@@ -46,8 +46,8 @@ const GLIMMER_DIALS: {
   faintFloor: [number, number, number, number]
 } = {
   glimmeringPercent: [4, 0, 15, 0.5], // percent of all stars that glimmer
-  strength: [1.1, 0, 3, 0.1], // how far brightness swings
-  speed: [0.8, 0.2, 3, 0.1],
+  strength: [0.9, 0, 3, 0.1], // how far brightness swings
+  speed: [1.1, 0.2, 3, 0.1],
   faintFloor: [0.5, 0, 1, 0.05], // faint glimmering stars are lifted to at least this brightness
 }
 type GlimmerSettings = Record<keyof typeof GLIMMER_DIALS, number>
