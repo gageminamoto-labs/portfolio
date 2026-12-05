@@ -6,7 +6,7 @@ import { useDialKit } from "dialkit"
 /* A quiet night sky drawn in code: many faint pinpricks, a few brighter
  * stars with a soft glow, scattered at random. Stars sit at fixed fractions
  * of the screen (from a seeded random), so resizing keeps the same sky.
- * About 2% of the stars glimmer (adjustable in DialKit): an uneven flicker in brightness, like
+ * About 4% of the stars glimmer (adjustable in DialKit): an uneven flicker in brightness, like
  * starlight through moving air, unless reduced motion is on. */
 
 type Star = {
@@ -45,9 +45,9 @@ const GLIMMER_DIALS: {
   speed: [number, number, number, number]
   faintFloor: [number, number, number, number]
 } = {
-  glimmeringPercent: [2, 0, 15, 0.5], // percent of all stars that glimmer
-  strength: [1, 0, 3, 0.1], // how far brightness swings
-  speed: [1, 0.2, 3, 0.1],
+  glimmeringPercent: [4, 0, 15, 0.5], // percent of all stars that glimmer
+  strength: [1.1, 0, 3, 0.1], // how far brightness swings
+  speed: [0.8, 0.2, 3, 0.1],
   faintFloor: [0.5, 0, 1, 0.05], // faint glimmering stars are lifted to at least this brightness
 }
 type GlimmerSettings = Record<keyof typeof GLIMMER_DIALS, number>
