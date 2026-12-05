@@ -21,16 +21,22 @@ const focusRing =
 export function PanelLink({ view, children }: { view: HomeView; children: React.ReactNode }) {
   const open = useHomeView() === view
   return (
-    <button
-      type="button"
+    // A real link, so crawlers and the Markdown copy see /about and /writing.
+    // A plain click opens the panel instead; modified clicks (new tab) follow the link.
+    <a
+      href={`/${view}`}
       {...{ [TRIGGER_ATTR]: view }}
       aria-expanded={open}
       aria-controls={open ? PANEL_ID : undefined}
-      onClick={() => setHomeView(open ? null : view)}
+      onClick={(event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        setHomeView(open ? null : view)
+      }}
       className={`cursor-pointer transition-colors duration-150 ease-out hover:text-[#97a7e8] aria-expanded:text-white ${focusRing}`}
     >
       {children}
-    </button>
+    </a>
   )
 }
 

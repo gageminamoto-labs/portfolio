@@ -85,7 +85,7 @@ export function NightSkyHome({
             </p>
           </div>
           {/* Styled like the paragraphs above, links bold like theirs; the links keep the blue. */}
-          <p className="load-fade max-w-[34em] text-pretty [--i:3] [&_a]:font-semibold [&_a]:text-[#667cd2] [&_button]:font-semibold [&_button]:text-[#667cd2]">
+          <p className="load-fade max-w-[34em] text-pretty [--i:3] [&_a]:font-semibold [&_a]:text-[#667cd2]">
             Learn more <PanelLink view="about">about me</PanelLink>, read my{" "}
             <PanelLink view="writing">writing</PanelLink>
             {contacts.length > 0 && (
