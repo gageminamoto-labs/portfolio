@@ -241,7 +241,9 @@ html:has([data-night-sky-page]),
     scrollbar-color: gray transparent;
     color-scheme: light dark;
     max-width: 100%;
-    overflow-x: hidden;
+    /* clip, not hidden: hidden turns the page into its own scroll box, which
+     * stops sticky elements (like the article's contents list) from sticking. */
+    overflow-x: clip;
   }
   @media (pointer: fine) {
     html {
@@ -251,7 +253,9 @@ html:has([data-night-sky-page]),
   body {
     @apply bg-background text-foreground;
     max-width: 100%;
-    overflow-x: hidden;
+    /* clip, not hidden: hidden turns the page into its own scroll box, which
+     * stops sticky elements (like the article's contents list) from sticking. */
+    overflow-x: clip;
   }
   /* The night-sky homepage fits one screen and never scrolls: drop the
    * reserved scrollbar strip and paint the page behind it to match the sky,
@@ -327,3 +331,20 @@ html:has([data-night-sky-page]),
   z-index: 2;
 }
 
+
+/* On-load fade for the night-sky homepage, matching the stagger/fadeUp timing
+ * the other pages use. Set --i on each section for its place in the order. */
+@keyframes load-fade {
+  from {
+    opacity: 0;
+  }
+}
+.load-fade {
+  animation: load-fade 0.4s cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(0.04s + var(--i, 0) * 0.075s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .load-fade {
+    animation: none;
+  }
+}

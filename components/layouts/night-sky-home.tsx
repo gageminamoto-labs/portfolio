@@ -62,17 +62,19 @@ export function NightSkyHome({
         id="main-content"
         className={`${FLUID_TYPE} ${PAGE_PADDING_X} ${PAGE_PADDING_TOP} ${PAGE_PADDING_BOTTOM} flex min-h-svh flex-col justify-between gap-[4em]`}
       >
-        <NightSkyHeader home />
+        <div className="load-fade">
+          <NightSkyHeader home />
+        </div>
 
         <section aria-label="About" className="flex flex-col gap-[2em] leading-[1.6]">
           <div className="flex max-w-[34em] flex-col gap-[1.6em]">
-            <p>
+            <p className="load-fade [--i:1]">
               Software designer building at{" "}
               <BioLink href="https://negi.studio/">Negi</BioLink>{" "}
               <br className="max-md:hidden" />
               and growing Hawaiʻi’s local design community.
             </p>
-            <p>
+            <p className="load-fade [--i:2]">
               In my free time I build things like{" "}
               <BioLink href="https://mizen.recipes" star={0}>Mizen</BioLink>,{" "}
               <BioLink href="https://www.negi.studio/side-tracked" star={1}>Side Tracked</BioLink>,{" "}
@@ -83,7 +85,7 @@ export function NightSkyHome({
             </p>
           </div>
           {/* Styled like the paragraphs above, links bold like theirs; the links keep the blue. */}
-          <p className="max-w-[34em] text-pretty [&_a]:font-semibold [&_a]:text-[#667cd2] [&_button]:font-semibold [&_button]:text-[#667cd2]">
+          <p className="load-fade max-w-[34em] text-pretty [--i:3] [&_a]:font-semibold [&_a]:text-[#667cd2] [&_button]:font-semibold [&_button]:text-[#667cd2]">
             Learn more <PanelLink view="about">about me</PanelLink>, read my{" "}
             <PanelLink view="writing">writing</PanelLink>
             {contacts.length > 0 && (
@@ -103,7 +105,7 @@ export function NightSkyHome({
           </p>
         </section>
 
-        <footer>
+        <footer className="load-fade [--i:4]">
           <FooterTicker
             activity={activity}
             githubWeek={githubWeek}
