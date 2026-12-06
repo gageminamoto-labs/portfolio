@@ -1,7 +1,12 @@
 "use client"
 
-import { PageActions } from "@/components/page-actions"
+import { CopyLinkButton } from "@/components/copy-link-button"
 
+// Articles are always the night sky, so there is no theme switcher here; just copy link.
 export function ArticleActions() {
-  return <PageActions />
+  return (
+    <div className="flex items-center" aria-label="Page actions">
+      <CopyLinkButton iconClassName="translate-x-2" />
+    </div>
+  )
 }

@@ -76,6 +76,13 @@ export interface PortfolioData {
   name: string
   bio: string
   extendedBio: string
+  /** Short lists for the homepage About panel. */
+  aboutSections: {
+    experience: string[]
+    expertise: string[]
+    /** Talks and panels; `url` links the ones with a page to point to. */
+    features: { name: string; url?: string }[]
+  }
   designManifesto: ManifestoItem[]
   email?: string
   socials: SocialLink[]
@@ -93,11 +100,35 @@ const faviconUrl = (url: string) =>
 export const portfolioData: PortfolioData = {
   name: "Gage Minamoto",
   bio: "{Interaction designer|Software designer|Experience designer} building at Negi and growing Hawai’i’s [local design community](https://piiku.co/).\n\nIn my free time I build things like [Mizen](https://mizen.recipes), [Side Tracked](https://www.negi.studio/side-tracked), [Design Talk Story](https://www.negi.studio/design-talk-story), [Posture](https://www.glaze.app/app/posture-s0bCFQ), and a [Yahtzee scorecard](https://yahtzee-score-card.vercel.app/).\n\nA little more lives in [about](/about), [writing](/writing), and [tools](/tools).",
-  extendedBio: `{Interaction designer|Software designer|Experience designer} based in Hawai’i, focused on building everyday products.
+  extendedBio: `Co-founder and software designer at [Negi](https://negi.studio/), a design studio where we create thoughtful software for passionate communities.
 
-I first stepped into design through esports and brand marketing at the [University of Hawaiʻi Esports](https://www.hawaii.edu/), then continued at [Servco](https://www.servco.com/).
-
-I then started [Negi](https://negi.studio/), a design studio I co-founded with [Michelle](https://www.michellesunnyside.com/), where we design thoughtful software for passionate communities. Craft is still rare, but deeply needed. Follow our journey [here](https://www.linkedin.com/company/negi-studio/).`,
+I first stepped into design through esports and brand marketing at the [University of Hawaiʻi Esports](https://www.hawaii.edu/), then continued at [Servco](https://www.servco.com/) in building brand and marketing.`,
+  aboutSections: {
+    // Names match `timeline` entries, which supply each one's link.
+    experience: ["Gen.G Esports", "NVIDIA", "Umi Language Learning App", "Servco", "University of Hawai'i Esports"],
+    expertise: [
+      "Brand Identity",
+      "Creative Direction",
+      "Design Systems",
+      "Product Design",
+      "Motion & Interaction",
+      "Prototyping",
+    ],
+    features: [
+      // Links match the `speaking` entries for the same talks.
+      { name: "UXHICon Speaker 2026", url: "https://uxhiconference.com" },
+      { name: "Piʻiku Co. Alumni Panel 2026", url: "https://luma.com/dkxxm2tz?tk=gAV0PB" },
+      {
+        name: "Cutting Through the AI Noise as a Designer 2026",
+        url: "https://www.linkedin.com/posts/piiku-co_hot-take-ai-tools-activity-7449913912835338240-4tUX",
+      },
+      { name: "Becoming Impossible to Ignore 2025" },
+      { name: "UX 101 for University Students 2025" },
+      { name: "Esports & Gaming Industry Resume Workshop 2023" },
+      { name: "Honolulu Tech Week Speaker 2024", url: "https://lu.ma/aljkkoaw" },
+      { name: "Designing a Path to Success in Esports 2023, 2024" },
+    ],
+  },
   designManifesto: [
     /*
     { principle: "Calm by default", description: "Software should reduce anxiety, not create it. Every interaction should feel\u00a0unhurried." },

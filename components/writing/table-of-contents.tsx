@@ -141,7 +141,7 @@ export function TableOfContents({
     <div
       className={`flex flex-col gap-1 ${
         variant === "list"
-          ? "fixed top-24 max-h-[calc(100vh-7.5rem)] w-[clamp(14rem,16vw,18rem)] overflow-y-auto"
+          ? "max-h-[calc(100svh-6rem)] overflow-y-auto"
           : ""
       }`}
     >

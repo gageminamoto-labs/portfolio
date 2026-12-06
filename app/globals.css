@@ -164,9 +164,36 @@
   --sidebar-ring: oklch(0.439 0 0);
 }
 
+/* The night palette for pages under the night sky (writing). Points the
+ * colour tokens at it so shared components (article blocks, table of
+ * contents, skeletons) follow along. Set on html so popovers portalled out of
+ * the page get it too, and on the page itself so it beats the `dark` class
+ * there. Kept out of any layer, like :root and .dark, so it can override them. */
+html:has([data-night-sky-page]),
+[data-night-sky-page] {
+  --background: #0e1638;
+  --foreground: #ffffff;
+  --card: #131c42;
+  --card-foreground: #ffffff;
+  --popover: #131c42;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #0d1530;
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: #ffffff;
+  --muted: rgb(255 255 255 / 0.07);
+  --muted-foreground: #7a8cdb;
+  --accent: rgb(255 255 255 / 0.07);
+  --accent-foreground: #ffffff;
+  --border: rgb(255 255 255 / 0.12);
+  --input: rgb(255 255 255 / 0.12);
+  --ring: rgb(255 255 255 / 0.6);
+}
+
 @theme inline {
   --font-sans: var(--font-inter), 'Inter', system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), 'JetBrains Mono', monospace;
+  --font-display: var(--font-albert), 'Albert Sans', system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -214,7 +241,9 @@
     scrollbar-color: gray transparent;
     color-scheme: light dark;
     max-width: 100%;
-    overflow-x: hidden;
+    /* clip, not hidden: hidden turns the page into its own scroll box, which
+     * stops sticky elements (like the article's contents list) from sticking. */
+    overflow-x: clip;
   }
   @media (pointer: fine) {
     html {
@@ -224,7 +253,23 @@
   body {
     @apply bg-background text-foreground;
     max-width: 100%;
-    overflow-x: hidden;
+    /* clip, not hidden: hidden turns the page into its own scroll box, which
+     * stops sticky elements (like the article's contents list) from sticking. */
+    overflow-x: clip;
+  }
+  /* The night-sky homepage fits one screen and never scrolls: drop the
+   * reserved scrollbar strip and paint the page behind it to match the sky,
+   * so no light edge shows at the side or when overscrolling. */
+  html:has([data-night-sky]) {
+    scrollbar-gutter: auto;
+    background-color: #111e4e;
+    color-scheme: dark;
+  }
+  /* Pages under the night sky that do scroll (writing) paint behind them to
+   * match. Their colour tokens are set further up, beside .dark. */
+  html:has([data-night-sky-page]) {
+    background-color: #111e4e;
+    color-scheme: dark;
   }
   html body[data-scroll-locked] {
     margin-right: 0 !important;
@@ -286,3 +331,20 @@
   z-index: 2;
 }
 
+
+/* On-load fade for the night-sky homepage, matching the stagger/fadeUp timing
+ * the other pages use. Set --i on each section for its place in the order. */
+@keyframes load-fade {
+  from {
+    opacity: 0;
+  }
+}
+.load-fade {
+  animation: load-fade 0.4s cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(0.04s + var(--i, 0) * 0.075s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .load-fade {
+    animation: none;
+  }
+}

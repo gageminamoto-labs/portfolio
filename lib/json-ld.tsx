@@ -20,7 +20,8 @@ export function personJsonLd(): JsonLdData {
     url: SITE_URL,
     email: `mailto:${portfolioData.email}`,
     image: absoluteUrl("/avatars/gage.png"),
-    jobTitle: "Designer",
+    jobTitle: "Software Designer",
+    worksFor: { "@type": "Organization", name: "Negi Studio", url: "https://negi.studio/" },
     description: SITE_DESCRIPTION,
     sameAs: portfolioData.socials.map((social) => social.url),
   }

@@ -1,5 +1,6 @@
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { withDialKit } from 'dialkit/next'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -55,4 +56,6 @@ const nextConfig = {
   },
 }
 
-export default nextConfig
+// In `next dev`, lets DialKit's Save changes button write tuned values back
+// into the code. It adds nothing to production builds.
+export default withDialKit(nextConfig)

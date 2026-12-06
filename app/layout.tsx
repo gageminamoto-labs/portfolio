@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, JetBrains_Mono } from 'next/font/google'
+import { Albert_Sans, Inter, JetBrains_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import 'dialkit/styles.css'
@@ -14,7 +14,12 @@ import './globals.css'
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" })
+const albertSans = Albert_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-albert" })
 const enableAgentation = process.env.NEXT_PUBLIC_ENABLE_AGENTATION !== "false"
+const isDev = process.env.NODE_ENV === "development"
+// DialKit and Agentation show locally and on Vercel preview deployments, never
+// on the live site. Agentation only talks to its local helper in development.
+const showDevPanels = isDev || process.env.VERCEL_ENV === "preview"
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -69,7 +74,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning style={{ colorScheme: "light dark" }}>
-      <body className={`${inter.variable} ${jetbrainsMono.variable} relative font-sans antialiased`}>
+      <body className={`${inter.variable} ${jetbrainsMono.variable} ${albertSans.variable} relative font-sans antialiased`}>
         <a
           href="#main-content"
           data-no-markdown
@@ -94,8 +99,8 @@ export default function RootLayout({
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />
-        {process.env.NODE_ENV === "development" && (
-          <DevPanels agentation={enableAgentation} />
+        {showDevPanels && (
+          <DevPanels agentation={!enableAgentation ? false : isDev ? "local" : "preview"} />
         )}
       </body>
     </html>
