@@ -153,7 +153,7 @@ export function EarlyDesignPage({
             className="flex flex-col"
             onMouseEnter={cancelHideGrace}
             onMouseLeave={handleListMouseLeave}
-            onFocusOut={handleListFocusOut}
+            onBlur={handleListFocusOut}
           >
             {resources.map((resource, index) => {
               const host = resource.url
