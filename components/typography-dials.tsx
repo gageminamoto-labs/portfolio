@@ -11,10 +11,18 @@ import { useDialKit } from "dialkit"
 const TYPOGRAPHY = {
   roundness: [100, 0, 100, 1],
   weightBoost: [100, -100, 300, 10],
+  lineHeight: [1, 0.8, 1.6, 0.01],
+  kerning: [0, -0.05, 0.1, 0.001],
   radius: [14, 0, 32, 1],
 } as const satisfies Parameters<typeof useDialKit>[1]
 
-const VARS = ["--type-roundness", "--type-weight-boost", "--radius"] as const
+const VARS = [
+  "--type-roundness",
+  "--type-weight-boost",
+  "--type-leading-scale",
+  "--type-tracking",
+  "--radius",
+] as const
 
 export function TypographyDials() {
   const p = useDialKit("Typography", TYPOGRAPHY)
@@ -23,8 +31,10 @@ export function TypographyDials() {
     const root = document.documentElement.style
     root.setProperty("--type-roundness", String(p.roundness))
     root.setProperty("--type-weight-boost", String(p.weightBoost))
+    root.setProperty("--type-leading-scale", String(p.lineHeight))
+    root.setProperty("--type-tracking", `${p.kerning}em`)
     root.setProperty("--radius", `${p.radius}px`)
-  }, [p.roundness, p.weightBoost, p.radius])
+  }, [p.roundness, p.weightBoost, p.lineHeight, p.kerning, p.radius])
 
   useEffect(() => {
     const root = document.documentElement.style
