@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, JetBrains_Mono } from 'next/font/google'
+import { JetBrains_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import 'dialkit/styles.css'
@@ -12,7 +13,24 @@ import { CommandKProvider } from '@/contexts/CommandKContext'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, TWITTER_HANDLE } from '@/lib/site'
 import './globals.css'
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
+// Allo (SIL OFL 1.1): https://github.com/joshpuckett/allo
+// The "Friendly" variable file fixes roundness at the default (50) at about half the size.
+const allo = localFont({
+  variable: "--font-allo",
+  display: "swap",
+  src: [
+    { path: "./fonts/allo/AlloVariableFriendly.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/allo/Allo-ThinOblique.woff2", weight: "100", style: "italic" },
+    { path: "./fonts/allo/Allo-ExtraLightOblique.woff2", weight: "200", style: "italic" },
+    { path: "./fonts/allo/Allo-LightOblique.woff2", weight: "300", style: "italic" },
+    { path: "./fonts/allo/Allo-Oblique.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/allo/Allo-MediumOblique.woff2", weight: "500", style: "italic" },
+    { path: "./fonts/allo/Allo-SemiBoldOblique.woff2", weight: "600", style: "italic" },
+    { path: "./fonts/allo/Allo-BoldOblique.woff2", weight: "700", style: "italic" },
+    { path: "./fonts/allo/Allo-ExtraBoldOblique.woff2", weight: "800", style: "italic" },
+    { path: "./fonts/allo/Allo-BlackOblique.woff2", weight: "900", style: "italic" },
+  ],
+})
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" })
 const enableAgentation = process.env.NEXT_PUBLIC_ENABLE_AGENTATION !== "false"
 
@@ -69,7 +87,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning style={{ colorScheme: "light dark" }}>
-      <body className={`${inter.variable} ${jetbrainsMono.variable} relative font-sans antialiased`}>
+      <body className={`${allo.variable} ${jetbrainsMono.variable} relative font-sans antialiased`}>
         <a
           href="#main-content"
           data-no-markdown
