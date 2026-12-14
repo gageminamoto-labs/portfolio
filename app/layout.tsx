@@ -14,12 +14,12 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, TWITTER_HANDLE } from '@/lib/sit
 import './globals.css'
 
 // Allo (SIL OFL 1.1): https://github.com/joshpuckett/allo
-// The "Friendly" variable file fixes roundness at the default (50) at about half the size.
+// Full variable font: optical size, weight, and roundness ("ROND" via font-variation-settings).
 const allo = localFont({
   variable: "--font-allo",
   display: "swap",
   src: [
-    { path: "./fonts/allo/AlloVariableFriendly.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/allo/AlloVariable.woff2", weight: "100 900", style: "normal" },
     { path: "./fonts/allo/Allo-ThinOblique.woff2", weight: "100", style: "italic" },
     { path: "./fonts/allo/Allo-ExtraLightOblique.woff2", weight: "200", style: "italic" },
     { path: "./fonts/allo/Allo-LightOblique.woff2", weight: "300", style: "italic" },
