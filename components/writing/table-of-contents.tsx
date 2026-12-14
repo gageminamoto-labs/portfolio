@@ -173,7 +173,7 @@ export function TableOfContents({
   if (variant === "collapsible") {
     const contentTransition = {
       duration: shouldReduceMotion ? 0 : 0.18,
-      ease: [0.215, 0.61, 0.355, 1],
+      ease: [0.215, 0.61, 0.355, 1] as const,
     }
 
     return (
