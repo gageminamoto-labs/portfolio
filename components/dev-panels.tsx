@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react"
 import { Agentation } from "agentation"
 import { DialRoot } from "dialkit"
+import { TypographyDials } from "@/components/typography-dials"
 
 const STORAGE_KEY = "devtools-hidden"
 
@@ -33,6 +34,7 @@ export function DevPanels({ agentation }: { agentation: boolean }) {
   return (
     <>
       {agentation && <Agentation endpoint="http://localhost:4747" />}
+      <TypographyDials />
       <DialRoot />
     </>
   )
