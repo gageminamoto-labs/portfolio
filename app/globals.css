@@ -118,7 +118,10 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
+  /* Playful type and shape. Tune live in the "Typography" DialKit panel (dev only). */
+  --radius: 0.875rem;
+  --type-roundness: 100; /* Allo ROND axis: 0 sharp, 50 friendly, 100 round */
+  --type-weight-boost: 100; /* added to every font-weight token */
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -191,10 +194,17 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --font-weight-normal: calc(400 + var(--type-weight-boost));
+  --font-weight-medium: calc(500 + var(--type-weight-boost));
+  --font-weight-semibold: calc(600 + var(--type-weight-boost));
+  --font-weight-bold: calc(700 + var(--type-weight-boost));
+  --radius-xs: max(0px, calc(var(--radius) - 6px));
+  --radius-sm: max(0px, calc(var(--radius) - 4px));
+  --radius-md: max(0px, calc(var(--radius) - 2px));
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 14px);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -223,6 +233,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-weight: var(--font-weight-normal);
+    font-variation-settings: "ROND" var(--type-roundness);
     max-width: 100%;
     overflow-x: hidden;
   }
