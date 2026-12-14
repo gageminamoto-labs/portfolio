@@ -119,11 +119,11 @@
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   /* Playful type and shape. Tune live in the "Typography" DialKit panel (dev only). */
-  --radius: 0.875rem;
-  --type-roundness: 100; /* Allo ROND axis: 0 sharp, 50 friendly, 100 round */
-  --type-weight-boost: 100; /* added to every font-weight token */
+  --radius: 0.5rem;
+  --type-roundness: 80; /* Allo ROND axis: 0 sharp, 50 friendly, 100 round */
+  --type-weight-boost: 110; /* added to every font-weight token */
   --type-leading-scale: 1; /* multiplies text-size and named leading line heights */
-  --type-tracking: 0em; /* added to body and every tracking token */
+  --type-tracking: 0.001em; /* added to body and every tracking token */
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);

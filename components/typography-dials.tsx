@@ -9,11 +9,11 @@ import { useDialKit } from "dialkit"
  * Use the panel's Copy button, then update those variables to keep a new look.
  */
 const TYPOGRAPHY = {
-  roundness: [100, 0, 100, 1],
-  weightBoost: [100, -100, 300, 10],
+  roundness: [80, 0, 100, 1],
+  weightBoost: [110, -100, 300, 10],
   lineHeight: [1, 0.8, 1.6, 0.01],
-  kerning: [0, -0.05, 0.1, 0.001],
-  radius: [14, 0, 32, 1],
+  kerning: [0.001, -0.05, 0.1, 0.001],
+  radius: [8, 0, 32, 1],
 } as const satisfies Parameters<typeof useDialKit>[1]
 
 const VARS = [
