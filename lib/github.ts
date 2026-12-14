@@ -1,13 +1,32 @@
-import { formatDistanceToNowStrict } from "date-fns"
-
 const GITHUB_USERNAME = "gageminamoto"
 
-// Add org/collab repos here that won't show up in the user's public repos list
-// Format: "owner/repo"
+// Orgs whose public repos also feed the commit footer.
+// Comma-separated list of org logins.
+const ORGS = (process.env.GITHUB_ORGS ?? "gageminamoto-labs")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean)
+
+// Add one-off repos here that won't show up in the user's or orgs' repo lists
+// (collabs, client orgs). Format: "owner/repo"
 const EXTRA_REPOS = (process.env.GITHUB_EXTRA_REPOS ?? "")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean)
+
+// Repos pulled from each listing call (personal account, and each org)
+const REPOS_PER_SOURCE = 5
+
+// Cap on how many discovered repos we then fetch commits from, so adding an org
+// doesn't grow the number of GitHub calls without a limit. Explicitly listed
+// EXTRA_REPOS are always included on top of these.
+const MAX_DISCOVERED_REPOS = 8
+
+interface RepoRef {
+  full_name: string
+  name: string
+  pushedAt: string
+}
 
 function headers(): HeadersInit {
   const h: HeadersInit = {
@@ -25,6 +44,39 @@ function reposUrl(params: string): string {
     return `https://api.github.com/user/repos?type=owner&${params}`
   }
   return `https://api.github.com/users/${GITHUB_USERNAME}/repos?${params}`
+}
+
+function orgReposUrl(org: string, params: string): string {
+  return `https://api.github.com/orgs/${encodeURIComponent(org)}/repos?type=public&${params}`
+}
+
+function pushedTime(value: string): number {
+  const parsed = Date.parse(value)
+  return Number.isNaN(parsed) ? 0 : parsed
+}
+
+// Fetch a repo listing and keep only public repos. Private repos are dropped
+// explicitly: a GITHUB_TOKEN can read them, but this footer is public.
+async function fetchRepoList(url: string): Promise<RepoRef[]> {
+  const res = await fetch(url, { headers: headers() })
+  if (!res.ok) {
+    console.error(`[github] repo list fetch failed: ${res.status} ${url}`)
+    return []
+  }
+  const repos = await res.json()
+  if (!Array.isArray(repos)) return []
+
+  const refs: RepoRef[] = []
+  for (const repo of repos) {
+    const fullName = repo?.full_name
+    if (typeof fullName !== "string" || repo?.private === true) continue
+    refs.push({
+      full_name: fullName,
+      name: repo?.name ?? fullName.split("/")[1] ?? fullName,
+      pushedAt: repo?.pushed_at ?? "",
+    })
+  }
+  return refs
 }
 
 export interface CommitHistoryItem {
@@ -55,11 +107,7 @@ export async function fetchCommitHistory(
     }
 
     const events = await eventsRes.json()
-    console.log("[v0] events response type:", typeof events, "isArray:", Array.isArray(events), "length:", Array.isArray(events) ? events.length : "N/A")
     if (!Array.isArray(events)) return []
-
-    const eventTypes = events.slice(0, 10).map((e: { type: string }) => e.type)
-    console.log("[v0] first 10 event types:", eventTypes)
 
     const commits: CommitHistoryItem[] = []
 
@@ -91,45 +139,57 @@ export async function fetchCommitHistory(
       if (commits.length >= limit) break
     }
 
-    // Always fetch from repos API to get full commit history
-    // (events API only keeps ~90 days of data and misses org repos)
-    console.log("[v0] fetching commits from repos API")
-    const reposRes = await fetch(
-      reposUrl("sort=pushed&per_page=5"),
-      { headers: headers() }
+    // Always fetch from the repos API to get full commit history
+    // (the events API only keeps ~90 days of data)
+    const [personalRepos, ...orgRepoLists] = await Promise.all([
+      fetchRepoList(reposUrl(`sort=pushed&per_page=${REPOS_PER_SOURCE}`)),
+      ...ORGS.map((org) =>
+        fetchRepoList(
+          orgReposUrl(org, `sort=pushed&direction=desc&per_page=${REPOS_PER_SOURCE}`)
+        )
+      ),
+    ])
+
+    // Build the list of repos to fetch commits from: the most recently pushed
+    // repos across my account and my orgs, then any hand-listed extras.
+    // The org endpoint's sort options are limited, so sort here too.
+    const discovered = [...personalRepos, ...orgRepoLists.flat()].sort(
+      (a, b) => pushedTime(b.pushedAt) - pushedTime(a.pushedAt)
     )
 
-    // Build a list of all repos to fetch from: user repos + extra (org/collab) repos
-    const allRepos: { full_name: string; name: string }[] = []
-
-    if (reposRes.ok) {
-      const repos = await reposRes.json()
-      if (Array.isArray(repos)) {
-        for (const repo of repos) {
-          allRepos.push({ full_name: repo.full_name, name: repo.name })
-        }
-      }
+    const allRepos: RepoRef[] = []
+    const seen = new Set<string>()
+    for (const repo of discovered) {
+      if (seen.has(repo.full_name)) continue
+      seen.add(repo.full_name)
+      allRepos.push(repo)
+      if (allRepos.length >= MAX_DISCOVERED_REPOS) break
     }
 
-    // Add extra repos (org repos, collab repos)
+    // Add extra repos (collab repos, client orgs)
     for (const extra of EXTRA_REPOS) {
-      const name = extra.split("/")[1] ?? extra
-      if (!allRepos.some((r) => r.full_name === extra)) {
-        allRepos.push({ full_name: extra, name })
-      }
+      if (seen.has(extra)) continue
+      seen.add(extra)
+      allRepos.push({
+        full_name: extra,
+        name: extra.split("/")[1] ?? extra,
+        pushedAt: "",
+      })
     }
-
-    console.log("[v0] repos to fetch:", allRepos.map((r) => r.full_name))
 
     // Fetch commits from each repo, filtering by author
-    const perRepo = Math.max(Math.ceil(limit / allRepos.length), 6)
+    const perRepo = allRepos.length
+      ? Math.max(Math.ceil(limit / allRepos.length), 6)
+      : 0
     for (const repo of allRepos) {
       const commitsRes = await fetch(
         `https://api.github.com/repos/${repo.full_name}/commits?author=${GITHUB_USERNAME}&per_page=${perRepo}`,
         { headers: headers() }
       )
       if (!commitsRes.ok) {
-        console.log("[v0] failed to fetch commits for", repo.full_name, commitsRes.status)
+        console.error(
+          `[github] commits fetch failed for ${repo.full_name}: ${commitsRes.status}`
+        )
         continue
       }
       const repoCommits = await commitsRes.json()
@@ -157,7 +217,6 @@ export async function fetchCommitHistory(
     // Sort all commits by date descending
     commits.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 
-    console.log("[v0] total commits returned:", commits.length)
     return commits.slice(0, limit)
   } catch (error) {
     console.error("[github] fetchCommitHistory error:", error)
