@@ -118,7 +118,12 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
+  /* Playful type and shape. Tune live in the "Typography" DialKit panel (dev only). */
+  --radius: 0.5rem;
+  --type-roundness: 80; /* Allo ROND axis: 0 sharp, 50 friendly, 100 round */
+  --type-weight-boost: 110; /* added to every font-weight token */
+  --type-leading-scale: 1; /* multiplies text-size and named leading line heights */
+  --type-tracking: 0.001em; /* added to body and every tracking token */
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -165,7 +170,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), 'Inter', system-ui, sans-serif;
+  --font-sans: var(--font-allo), 'Allo', system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), 'JetBrains Mono', monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -191,10 +196,36 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --font-weight-normal: calc(400 + var(--type-weight-boost));
+  --font-weight-medium: calc(500 + var(--type-weight-boost));
+  --font-weight-semibold: calc(600 + var(--type-weight-boost));
+  --font-weight-bold: calc(700 + var(--type-weight-boost));
+  --text-xs--line-height: calc(calc(1 / 0.75) * var(--type-leading-scale));
+  --text-sm--line-height: calc(calc(1.25 / 0.875) * var(--type-leading-scale));
+  --text-base--line-height: calc(1.5 * var(--type-leading-scale));
+  --text-lg--line-height: calc(calc(1.75 / 1.125) * var(--type-leading-scale));
+  --text-xl--line-height: calc(calc(1.75 / 1.25) * var(--type-leading-scale));
+  --text-2xl--line-height: calc(calc(2 / 1.5) * var(--type-leading-scale));
+  --text-3xl--line-height: calc(calc(2.25 / 1.875) * var(--type-leading-scale));
+  --text-4xl--line-height: calc(calc(2.5 / 2.25) * var(--type-leading-scale));
+  --leading-tight: calc(1.25 * var(--type-leading-scale));
+  --leading-snug: calc(1.375 * var(--type-leading-scale));
+  --leading-normal: calc(1.5 * var(--type-leading-scale));
+  --leading-relaxed: calc(1.625 * var(--type-leading-scale));
+  --leading-loose: calc(2 * var(--type-leading-scale));
+  --tracking-tighter: calc(-0.05em + var(--type-tracking));
+  --tracking-tight: calc(-0.025em + var(--type-tracking));
+  --tracking-normal: calc(0em + var(--type-tracking));
+  --tracking-wide: calc(0.025em + var(--type-tracking));
+  --tracking-wider: calc(0.05em + var(--type-tracking));
+  --tracking-widest: calc(0.1em + var(--type-tracking));
+  --radius-xs: max(0px, calc(var(--radius) - 6px));
+  --radius-sm: max(0px, calc(var(--radius) - 4px));
+  --radius-md: max(0px, calc(var(--radius) - 2px));
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 14px);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -223,6 +254,10 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-weight: var(--font-weight-normal);
+    font-variation-settings: "ROND" var(--type-roundness);
+    line-height: calc(1.5 * var(--type-leading-scale));
+    letter-spacing: var(--type-tracking);
     max-width: 100%;
     overflow-x: hidden;
   }
