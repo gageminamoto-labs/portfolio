@@ -1,9 +1,24 @@
 # Gage Minamoto
 
-Personal portfolio site. Designer building everyday products, growing Hawai'i's local design community.
+Personal portfolio site, being rebuilt from scratch.
 
 **Live at** [gageminamoto.com](https://gageminamoto.com)
 
+## Where it stands
+
+The site is currently one page: a layout engine the portfolio will be built in. It is a single card that reflows through two, three and four columns as it gets wider, filled with placeholder content, with three overlays for checking the work:
+
+- **Grid** (G) draws the columns, gutters and margins.
+- **Spacing** (S) measures every gap and padding in the card.
+- **Type** (T) lists the type styles in view and highlights where each is used.
+
+Selecting an item opens it in a reader inside the card. The switch in the dock swaps between grey blocks and readable placeholder words.
+
 ## How it's built
 
-The site started in v0, then moved to GitHub where I use Claude and Conductor to make edits from there on. It runs on Next.js 16 and React 19, styled with Tailwind CSS and shadcn/ui components. Animations are handled with Framer Motion, and a few 3D touches use Three.js. Content comes from the Notion API. Deployed on Vercel.
+Next.js 16 and React 19, deployed on Vercel. The engine lives in `components/engine` and is styled with plain CSS and container queries.
+
+```
+npm ci
+npm run dev
+```
