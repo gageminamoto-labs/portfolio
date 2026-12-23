@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
-import { THEMES, allStories, type Story, type Theme } from './content'
+import { Skeleton } from 'skullet/react'
+import { DATASETS, THEMES, allStories, type Content, type DatasetId, type Story } from './content'
+import { useUrlParam } from './url-state'
 import { Dock, type OverlayId } from './dock'
 import { Resizer, type CardSize } from './resize'
 import { FeedbackTool, useFeedback } from './feedback'
@@ -26,6 +28,11 @@ function withTransition(update: () => void) {
 
 export function Engine() {
   const [themeId, setThemeId] = useState(THEMES[0].id)
+  // Wireframe draws the text as bars; Text shows the words.
+  const cycleView = useCallback(
+    () => setThemeId((id) => THEMES[(THEMES.findIndex((t) => t.id === id) + 1) % THEMES.length].id),
+    [],
+  )
   const [overlays, setOverlays] = useState<Record<OverlayId, boolean>>({
     grid: false,
     spacing: false,
@@ -53,8 +60,21 @@ export function Engine() {
     })
   }, [])
 
+  // Development tools for testing the card: its loading state and its data.
+  const [dataParam, setDataParam] = useUrlParam('data')
+  const [loadingParam, setLoadingParam] = useUrlParam('loading')
+  const dataset = (DEV && DATASETS.find((d) => d.id === dataParam)) || DATASETS[0]
+  const loading = DEV && loadingParam !== null
+  const setDataset = useCallback((id: DatasetId) => setDataParam(id === 'demo' ? null : id), [setDataParam])
+  const toggleLoading = useCallback(() => setLoadingParam(loading ? null : ''), [loading, setLoadingParam])
+  const cycleDataset = useCallback(() => {
+    const i = DATASETS.findIndex((d) => d.id === dataset.id)
+    setDataset(DATASETS[(i + 1) % DATASETS.length].id)
+  }, [dataset.id, setDataset])
+
   const theme = THEMES.find((t) => t.id === themeId) ?? THEMES[0]
-  const stories = allStories(theme)
+  const content = dataset.content
+  const stories = allStories(content)
   const open = openId ? stories.find((s) => s.id === openId) ?? null : null
 
   const toggle = useCallback((id: OverlayId) => {
@@ -118,13 +138,16 @@ export function Engine() {
       else if (key === 'g') toggle('grid')
       else if (key === 's') toggle('spacing')
       else if (key === 't') toggle('type')
+      else if (key === 'w') cycleView()
+      else if (DEV && key === 'l') toggleLoading()
+      else if (DEV && key === 'd') cycleDataset()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [openId, closeStory, toggle, feedback.active])
+  }, [openId, closeStory, toggle, feedback.active, toggleLoading, cycleDataset, cycleView])
 
   // Anything that moves or restyles the card's contents re-measures overlays.
-  const layoutKey = `${themeId}:${openId ?? ''}:${metrics?.width ?? 0}:${JSON.stringify(spacing)}:${copy.version}`
+  const layoutKey = `${themeId}:${dataset.id}:${loading}:${openId ?? ''}:${metrics?.width ?? 0}:${JSON.stringify(spacing)}:${copy.version}`
   // Spacing changes are set on the card, so they hold at every width.
   const cardStyle = Object.fromEntries(
     Object.entries(spacing).map(([token, v]) => [token, `${v}px`]),
@@ -132,9 +155,7 @@ export function Engine() {
   if (size.h !== null) cardStyle.height = size.h
 
   return (
-    <main className="workspace" data-type-on={overlays.type ? '' : undefined}>
-      <p className="byline">Gage Minamoto</p>
-
+    <main className="workspace">
       <div
         ref={frameRef}
         className="frame"
@@ -160,7 +181,9 @@ export function Engine() {
           style={cardStyle}
         >
           <CopyProvider value={copy}>
-          <Sheet theme={theme} hidden={!!open} flyId={open ? null : flyId} onOpen={openStory} />
+          <Skeleton loading={loading} label="Loading portfolio">
+            <Sheet content={content} hidden={!!open} flyId={open ? null : flyId} onOpen={openStory} />
+          </Skeleton>
 
           {open && (
             <Reader
@@ -193,6 +216,20 @@ export function Engine() {
         themeId={themeId}
         onTheme={setThemeId}
         feedback={DEV ? feedback : undefined}
+        testing={
+          DEV
+            ? { loading, onLoading: toggleLoading, datasets: DATASETS, datasetId: dataset.id, onDataset: setDataset }
+            : undefined
+        }
+        settings={{
+          spacingChanged: Object.keys(spacing).length > 0,
+          onResetSpacing: () => setSpacing({}),
+          textEdits: Object.keys(copy.text).length,
+          onResetText: copy.reset,
+          onApplyText: DEV ? copy.apply : undefined,
+          sizeChanged: size.w !== null || size.h !== null,
+          onResetSize: () => setSize({ w: null, h: null }),
+        }}
       />
 
       {DEV && <FeedbackTool />}
@@ -206,12 +243,12 @@ function nextStories(stories: Story[], id: string): Story[] {
 }
 
 function Sheet({
-  theme,
+  content,
   hidden,
   flyId,
   onOpen,
 }: {
-  theme: Theme
+  content: Content
   hidden: boolean
   flyId: string | null
   onOpen: (id: string) => void
@@ -219,17 +256,19 @@ function Sheet({
   return (
     <div className="sheet" data-view data-pad="--margin" data-gap="y:--space-section" inert={hidden}>
       <div className="top" data-gap="x:--gutter:--space-section">
-        <StoryItem story={theme.lead} variant="lead" fly={flyId === theme.lead.id} onOpen={onOpen} />
+        {content.lead && (
+          <StoryItem story={content.lead} variant="lead" fly={flyId === content.lead.id} onOpen={onOpen} />
+        )}
         <div className="briefs">
           <div className="briefs-scroll" data-gap="y:--space-item" data-clip>
-            {theme.briefs.map((s) => (
+            {content.briefs.map((s) => (
               <StoryItem key={s.id} story={s} variant="thumb" fly={flyId === s.id} onOpen={onOpen} />
             ))}
           </div>
         </div>
       </div>
       <div className="shelf" data-gap="x:--gutter" data-clip>
-        {theme.shelf.map((s) => (
+        {content.shelf.map((s) => (
           <StoryItem key={s.id} story={s} variant="shelf" fly={flyId === s.id} onOpen={onOpen} />
         ))}
       </div>

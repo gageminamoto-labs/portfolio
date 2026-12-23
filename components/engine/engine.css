@@ -7,23 +7,6 @@
   padding: 80px max(24px, env(safe-area-inset-right)) 128px max(24px, env(safe-area-inset-left));
 }
 
-/* The type panel takes its own room, so the card reflows beside it. */
-@media (min-width: 1024px) {
-  .workspace[data-type-on] {
-    padding-right: calc(280px + 2 * max(24px, env(safe-area-inset-right)));
-  }
-}
-
-.byline {
-  position: fixed;
-  top: 24px;
-  left: max(24px, env(safe-area-inset-left));
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
 .frame {
   position: relative;
   width: min(100%, 1360px);
@@ -494,6 +477,7 @@
     0 0 0 1px rgb(21 24 26 / 0.06),
     0 4px 12px rgb(21 24 26 / 0.12);
   cursor: pointer;
+  transition: transform var(--duration-quick) ease;
 }
 
 .reader-close:focus-visible {
@@ -687,10 +671,34 @@
   background: var(--ink);
   color: #fff;
   box-shadow: 0 12px 32px -8px rgb(21 24 26 / 0.45);
+  transform-origin: top center;
+  transition:
+    opacity var(--duration-quick) var(--ease-move),
+    scale var(--duration-quick) var(--ease-move);
+}
+
+@starting-style {
+  .spacing-picker {
+    opacity: 0;
+    scale: 0.96;
+  }
 }
 
 .spacing-picker[data-above] {
   translate: -50% calc(-100% - 12px);
+  transform-origin: bottom center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spacing-picker {
+    transition: opacity var(--duration-quick) ease;
+  }
+
+  @starting-style {
+    .spacing-picker {
+      scale: 1;
+    }
+  }
 }
 
 .picker-head {
@@ -716,12 +724,10 @@
   font-size: 12px;
   color: rgb(255 255 255 / 0.72);
   cursor: pointer;
-}
-
-.picker-reset {
   transition:
     background-color 0.12s ease,
-    color 0.12s ease;
+    color 0.12s ease,
+    transform var(--duration-quick) ease;
 }
 
 @media (hover: hover) {
@@ -846,7 +852,7 @@
   background: color-mix(in srgb, var(--c-type) 25%, transparent);
 }
 
-/* Blocks draws text as bars; show the words while they're being edited. */
+/* Wireframe draws text as bars; show the words while they're being edited. */
 .card[data-ink='bars'] [data-editing] {
   background: var(--card);
 }
@@ -992,7 +998,8 @@
   white-space: nowrap;
   transition:
     background-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease,
+    transform var(--duration-quick) ease;
 }
 
 .dock :is(.dock-toggle, .dock-theme):focus-visible {
@@ -1027,6 +1034,11 @@
 .dock-toggle[data-overlay='feedback'] {
   --c: var(--c-feedback);
 }
+.dock-toggle[data-overlay='loading'],
+.dock-toggle[data-overlay='data'],
+.dock-toggle[data-overlay='settings'] {
+  --c: #fff;
+}
 
 /* The icon takes its overlay's colour when the overlay is on. */
 .dock-toggle svg {
@@ -1036,6 +1048,17 @@
 
 .dock-toggle[aria-pressed='true'] svg {
   color: color-mix(in srgb, var(--c) 60%, #fff);
+}
+
+/* Buttons answer the press, not only the hover. */
+:is(.dock-toggle, .reader-close, .picker-reset):active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.dock-toggle, .reader-close, .picker-reset):active {
+    transform: none;
+  }
 }
 
 /* Shortcut tooltip */
@@ -1094,6 +1117,161 @@
 .dock-toggle:focus-visible .tip {
   opacity: 1;
   translate: -50% 0;
+}
+
+/* An open menu replaces its button's tooltip. */
+.dock-toggle[data-open] .tip {
+  opacity: 0 !important;
+}
+
+.dock-toggle[data-open] {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+
+/* Waiting text edits: a labelled button that appears beside Type. */
+.dock-apply {
+  margin-left: 4px;
+  padding: 0 12px;
+  background: #fff;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  transition:
+    opacity var(--duration-quick) var(--ease-move),
+    scale var(--duration-quick) var(--ease-move),
+    transform var(--duration-quick) ease;
+}
+
+@media (hover: hover) {
+  .dock .dock-apply:hover {
+    color: var(--ink);
+    background: rgb(255 255 255 / 0.88);
+  }
+}
+
+.dock-apply[data-state='failed'] {
+  background: var(--c-space);
+  color: #fff;
+}
+
+.dock-apply:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+@starting-style {
+  .dock-apply {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .dock-apply {
+      scale: 1;
+    }
+  }
+}
+
+/* Dock menus */
+
+.dock-menu-root {
+  position: relative;
+  display: flex;
+}
+
+.dock-menu {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  translate: -50% 0;
+  min-width: 200px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--ink);
+  box-shadow: var(--shadow-floating);
+  transform-origin: bottom center;
+  transition:
+    opacity var(--duration-quick) var(--ease-move),
+    scale var(--duration-quick) var(--ease-move);
+}
+
+@starting-style {
+  .dock-menu {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-menu {
+    transition: opacity var(--duration-quick) ease;
+  }
+  @starting-style {
+    .dock-menu {
+      scale: 1;
+    }
+  }
+}
+
+.menu-heading {
+  padding: 6px 10px 2px;
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.45);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #fff;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menu-item:focus-visible {
+  outline: none;
+  background: rgb(255 255 255 / 0.1);
+}
+
+@media (hover: hover) {
+  .menu-item:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.1);
+  }
+}
+
+.menu-item[aria-checked='true'] {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.menu-item:disabled {
+  color: rgb(255 255 255 / 0.45);
+  cursor: default;
+}
+
+.menu-meta {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  color: rgb(255 255 255 / 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Once one tooltip has shown, moving along the dock swaps them instantly. */
+.dock[data-warm] .tip {
+  transition: none;
 }
 
 .dock-theme {

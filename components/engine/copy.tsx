@@ -1,6 +1,7 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, type ReactNode, type RefObject } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { setTextEdits, useTextEdits } from './text-store'
 
 /*
  * Copy edited in place in Type mode. Edits are kept by text id
@@ -8,6 +9,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode, type Re
  */
 
 type CopyState = { text: Record<string, string>; version: number; enabled: boolean }
+type CopyEditing = CopyState & { reset: () => void; apply: () => Promise<void> }
 
 const CopyContext = createContext<CopyState>({ text: {}, version: 0, enabled: false })
 
@@ -24,7 +26,7 @@ export function useCopyText(id: string, fallback: string) {
   return useContext(CopyContext).text[id] ?? fallback
 }
 
-/** A run of editable text. `lines` draws it as several bars in the Blocks theme. */
+/** A run of editable text. `lines` draws it as several bars in the Wireframe view. */
 export function Copy({ id, value, lines = false }: { id: string; value: string; lines?: boolean }) {
   const { text, version } = useContext(CopyContext)
   const shown = text[id] ?? value
@@ -38,8 +40,13 @@ export function Copy({ id, value, lines = false }: { id: string; value: string; 
 }
 
 /** While `enabled`, clicking text in the card edits it. */
-export function useCopyEditing(cardRef: RefObject<HTMLElement | null>, enabled: boolean): CopyState {
-  const [state, setState] = useState({ text: {} as Record<string, string>, version: 0 })
+export function useCopyEditing(cardRef: RefObject<HTMLElement | null>, enabled: boolean): CopyEditing {
+  const text = useTextEdits()
+  const textRef = useRef(text)
+  useEffect(() => {
+    textRef.current = text
+  }, [text])
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     const card = cardRef.current
@@ -56,10 +63,8 @@ export function useCopyEditing(cardRef: RefObject<HTMLElement | null>, enabled: 
       el.removeAttribute('contenteditable')
       el.removeAttribute('data-editing')
       window.getSelection()?.removeAllRanges()
-      setState((s) => ({
-        version: s.version + 1,
-        text: keep && next && next !== original ? { ...s.text, [id]: next } : s.text,
-      }))
+      if (keep && next && next !== original) setTextEdits({ ...textRef.current, [id]: next })
+      setVersion((v) => v + 1)
     }
 
     const start = (el: HTMLElement) => {
@@ -120,5 +125,21 @@ export function useCopyEditing(cardRef: RefObject<HTMLElement | null>, enabled: 
     }
   }, [cardRef, enabled])
 
-  return { ...state, enabled }
+  const reset = useCallback(() => {
+    setTextEdits({})
+    setVersion((v) => v + 1)
+  }, [])
+
+  /** Writes the edits into the source (development only), then clears them here. */
+  const apply = useCallback(async () => {
+    const res = await fetch('/api/text-edits', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ edits: textRef.current }),
+    })
+    if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? `Saving failed (${res.status}).`)
+    setTextEdits({})
+  }, [])
+
+  return { text, version, enabled, reset, apply }
 }

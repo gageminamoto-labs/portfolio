@@ -127,7 +127,7 @@ Tailwind's neutral greys, no accent and no danger color until a screen needs one
 - **surface-inverse**: Dark tool chrome.
   - Use: The dock, tooltips, the spacing picker.
 - **content-primary**: Text people read. 17.9:1 on raised, 16.4:1 on page.
-  - Use: Titles, body copy, the byline.
+  - Use: Titles, body copy.
 - **content-secondary**: Supporting text. 7.8:1 on raised, 7.2:1 on page.
   - Use: Section labels, summaries, standfirsts, panel notes.
 - **content-inverse**, **content-inverse-secondary** (9.6:1), **content-inverse-tertiary** (4.5:1): Text on `surface-inverse`, from most to least important.
