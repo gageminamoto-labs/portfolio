@@ -5,50 +5,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  async rewrites() {
-    return {
-      beforeFiles: [
-        {
-          source: "/index.md",
-          destination: "/api/accept-md",
-        },
-        {
-          source: "/:path*.md",
-          destination: "/api/accept-md/:path*",
-        },
-        {
-          source: "/:path((?!api(?:/|$)|_next(?:/|$)|llms\\.txt$|robots\\.txt$|sitemap\\.xml$).*)",
-          has: [
-            {
-              type: "header",
-              key: "accept",
-              value: "(.*)text/markdown(.*)",
-            },
-          ],
-          destination: "/api/accept-md/:path*",
-        },
-      ],
-    }
-  },
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [{ key: "Vary", value: "Accept" }],
-      },
-    ]
-  },
+  // AGENTS.md is written by hand here; keep `next dev` from appending to it.
+  agentRules: false,
+  // The dock sits bottom centre and panels top right; keep Next's badge clear of both.
+  devIndicators: { position: 'bottom-left' },
   turbopack: {
     root: __dirname,
-  },
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "www.google.com",
-        pathname: "/s2/favicons",
-      },
-    ],
   },
 }
 

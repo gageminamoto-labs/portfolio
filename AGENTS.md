@@ -26,5 +26,4 @@ Do not add extra checklist sections to the PR body unless the team asks for them
 - Install dependencies with `npm ci`. `package-lock.json` matches `package.json`. `pnpm-lock.yaml` is older and should not be used for setup.
 - Start the site with `npm run dev`. Next.js 16 listens on `0.0.0.0:3000` by default.
 - Checks that exist: `npm run lint` and `npm run build`. There is no automated test script.
-- Writing and tools load from Notion. Without `NOTION_API_KEY`, `NOTION_BLOG_DATABASE_ID`, and `NOTION_TOOLS_DATABASE_ID`, those pages still render, with empty writing and tools lists. Early design loads from Notion when `NOTION_EARLY_DESIGN_DB_ID` is set, and otherwise uses the hard-coded fallback list. The homepage, about page, and work case studies do not need those keys. `GITHUB_TOKEN` is optional; the public GitHub API is enough for the commit footer.
-- In development, Agentation tries to reach `http://localhost:4747`. A connection error in the browser console is expected when that helper is not running.
+- The site is one page: the layout engine in `components/engine`, shown with placeholder content. It needs no environment variables or outside services.
