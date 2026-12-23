@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "ds:theme": "tsx scripts/ds-theme.ts"
   },
   "dependencies": {
     "@vercel/analytics": "1.6.1",

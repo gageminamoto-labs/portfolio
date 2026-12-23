@@ -1,33 +1,8 @@
 @import 'tailwindcss';
+@import './theme.generated.css';
 
 @theme inline {
   --font-sans: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
-}
-
-:root {
-  /* Surfaces and ink */
-  --bench: #e7eae6;
-  --card: #ffffff;
-  --ink: #15181a;
-  --ink-2: #5e6661;
-  --block: #d6dad5;
-  --hairline: #d3d8d2;
-
-  /* One colour per overlay, used by its toggle and by what it draws */
-  --c-grid: #1f9d55;
-  --c-space: #e8590c;
-  --c-type: #5746d9;
-  --c-feedback: #2f7cf6;
-  --c-resize: #2f7cf6;
-
-  /* Spacing scale: everything in the card sits on 4px */
-  --space-text: 4px;
-  --space-head: 8px;
-  --space-item: 16px;
-  --space-section: 32px;
-
-  --media-radius: 10px;
-  --thumb-radius: 6px;
 }
 
 html,
@@ -36,6 +11,6 @@ body {
 }
 
 body {
-  background: var(--bench);
-  color: var(--ink);
+  background: var(--color-surface-page);
+  color: var(--color-content-primary);
 }
