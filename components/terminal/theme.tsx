@@ -6,7 +6,7 @@ import { flushSync } from "react-dom"
 import { usePathname } from "next/navigation"
 import { arrive, settle } from "@/lib/terminal/wipe"
 
-/** Switches theme. The old colors wipe away behind a dithered edge (see "Light and dark" in globals.css). */
+/** Switches theme, from the "d" key or from search. The old colors wipe away behind a dithered edge (see "Light and dark" in globals.css). */
 export function useThemeSwitch() {
   const { setTheme } = useTheme()
   const pathname = usePathname()
@@ -37,22 +37,6 @@ export function useThemeSwitch() {
   }, [change])
 
   return { change, flip }
-}
-
-export function ThemeButton() {
-  const { flip } = useThemeSwitch()
-  // Both labels are in the page and the stylesheet shows one, so the server doesn't need to know the theme.
-  return (
-    <button type="button" className="switch" onClick={flip}>
-      <kbd aria-hidden="true">[d] </kbd>
-      <span className="on-light">
-        <span className="sr-only">Switch to </span>dark<span className="sr-only"> mode</span>
-      </span>
-      <span className="on-dark">
-        <span className="sr-only">Switch to </span>light<span className="sr-only"> mode</span>
-      </span>
-    </button>
-  )
 }
 
 const COLORS = { light: "#F9F9FA", dark: "#0B110D" }

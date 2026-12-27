@@ -215,7 +215,6 @@ kbd {
 .actions {
   display: flex;
   flex: none;
-  gap: 3ch;
   white-space: pre;
 }
 .end,
@@ -682,9 +681,6 @@ article :is(pre, .table-scroll, summary):focus-visible {
   /* No keyboard, so no key hints. Taps get more room instead. */
   kbd {
     display: none;
-  }
-  .actions {
-    gap: 2ch;
   }
   .actions button,
   .search-line button {

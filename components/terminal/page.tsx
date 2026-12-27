@@ -4,7 +4,6 @@ import { Arrive } from "./arrive"
 import { EmailPrompt } from "./email-prompt"
 import { Link } from "./link"
 import { SearchButton } from "./terminal"
-import { ThemeButton } from "./theme"
 
 interface Crumb {
   label: string
@@ -20,7 +19,7 @@ interface PageProps {
   children: ReactNode
 }
 
-/** The frame around every page: name, path, theme, search and footer. */
+/** The frame around every page: name, path, search and footer. */
 export function Page({ path, intro, footer = true, children }: PageProps) {
   return (
     <main id="main-content">
@@ -42,7 +41,6 @@ export function Page({ path, intro, footer = true, children }: PageProps) {
             </h1>
           )}
           <div className="actions" data-no-markdown>
-            <ThemeButton />
             <SearchButton />
           </div>
         </div>
