@@ -46,7 +46,7 @@ export const portfolioData = {
     { name: "Freelance", url: "https://gageminamoto.com/", detail: "product & brand designer", years: "2024-2026" },
     { name: "NVIDIA", url: "https://www.nvidia.com/", detail: "generative AI analyst", years: "2024-2025" },
     { name: "UH Esports", url: UH_ESPORTS_BRAND_GUIDE, detail: "creative director", years: "2023-2025" },
-    { name: "Umi", url: "https://umiapp.co/", detail: "UX designer", years: "2024" },
+    { name: "Umi", url: "https://umiapp.co/", detail: "product designer", years: "2024" },
     { name: "Gen.G Esports", url: "https://geng.gg/", detail: "intern", years: "2024" },
     { name: "Servco", url: "https://www.servco.com/", detail: "design intern", years: "2023-2024" },
   ] as Entry[],
