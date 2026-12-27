@@ -18,8 +18,8 @@ export const metadata: Metadata = pageMetadata({
 const toEntry = ({ title, url }: EarlyDesignResource): Entry => ({
   name: title,
   url,
-  // The Internet Archive serves files from numbered machines.
-  detail: url ? getResourceHost(url).replace(/^.+\.(archive\.org)$/, "$1") : "",
+  // The Internet Archive serves files from numbered machines, and "youtube" leaves room for long video titles.
+  detail: url ? getResourceHost(url).replace(/^.+\.(archive\.org)$/, "$1").replace(/^youtube\.com$/, "youtube") : "",
 })
 
 export default async function EarlyDesignPage() {

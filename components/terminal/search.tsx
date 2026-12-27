@@ -59,7 +59,7 @@ export function Search({ ref, onTheme }: SearchProps) {
   const target = useRef(0)
   const raf = useRef(0)
   const lastFrame = useRef(0)
-  const lines = useRef({ bottom: 0, mainBottom: 0, top: 0, height: 36 })
+  const lines = useRef({ bottom: 0, mainBottom: 0, top: 0, height: 30 })
   const returnTo = useRef<HTMLElement | null>(null)
   const leaving = useRef(false)
   const fetched = useRef(false)

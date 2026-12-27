@@ -24,7 +24,7 @@ function Picture({ block, alt, className }: { block: ImageBlock; alt: string; cl
       className={className}
       src={getOptimizedImageUrl(source, { width: 1440, quality: 80 })}
       srcSet={WIDTHS.map((width) => `${getOptimizedImageUrl(source, { width, quality: 80 })} ${width}w`).join(", ")}
-      sizes="(max-width: 768px) calc(100vw - 48px), 720px"
+      sizes="(max-width: 768px) calc(100vw - 48px), 612px"
       width={imageInfo?.width ?? 1440}
       height={imageInfo?.height ?? 810}
       alt={alt}

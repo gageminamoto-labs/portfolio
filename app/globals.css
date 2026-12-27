@@ -30,8 +30,8 @@
   --bg: #f9f9fa;
   --ink: #1c1c1e;
   --mute: #66666b;
-  --line: 36px;
-  --row: 44px;
+  --line: 30px;
+  --row: 38px;
   --top: 100px;
   color-scheme: light;
 }
@@ -64,7 +64,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 20px / var(--line) var(--font-jetbrains), "Mono Menlo", "Mono Courier", monospace;
+  font: 400 17px / var(--line) var(--font-jetbrains), "Mono Menlo", "Mono Courier", monospace;
   font-synthesis: none;
   font-variant-ligatures: none;
   font-feature-settings: "calt" 0, "liga" 0;
@@ -89,12 +89,12 @@ main,
 main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 88px;
+  gap: 76px;
   padding: var(--top) 0;
 }
 main > header {
   display: grid;
-  gap: 36px;
+  gap: 30px;
 }
 h1,
 h2,
@@ -109,14 +109,14 @@ pre {
   font: inherit;
 }
 h2 {
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 .mute {
   color: var(--mute);
 }
 .stack {
   display: grid;
-  gap: 36px;
+  gap: 30px;
 }
 
 /* Links and buttons */
@@ -129,7 +129,7 @@ p a,
 article :is(li, blockquote, td, th, h2, h3, h4) a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
+  text-underline-offset: 5px;
 }
 button {
   cursor: pointer;
@@ -236,6 +236,15 @@ kbd {
   line-height: var(--row);
   white-space: pre;
 }
+/* A long title wraps. Everything else on the line keeps its width. */
+.row > :is(a, h1, .hit, span:not([class])) {
+  min-width: 0;
+  white-space: pre-wrap;
+}
+.tag,
+.leader > :last-child {
+  flex: none;
+}
 .leader {
   display: contents;
 }
@@ -259,10 +268,10 @@ kbd {
   color: var(--mute);
 }
 .note {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   padding-right: 4ch;
   color: var(--mute);
-  line-height: 32px;
+  line-height: 27px;
   text-wrap: pretty;
 }
 .broken-line {
@@ -275,7 +284,7 @@ kbd {
 article {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 36px;
+  gap: 30px;
 }
 article .row {
   margin-bottom: 8px;
@@ -285,13 +294,13 @@ article :is(p, li, blockquote) {
   text-wrap: pretty;
 }
 article :is(h2, h3, h4) {
-  margin: 36px 0 -14px;
+  margin: 30px 0 -12px;
   text-transform: uppercase;
   text-wrap: balance;
 }
 article :is(ul, ol) {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   counter-reset: item;
 }
 article li {
@@ -311,7 +320,7 @@ article ol > li::before {
   content: counter(item) ".";
 }
 article li > :is(ul, ol, p) {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 article blockquote {
   padding-left: 3ch;
@@ -333,7 +342,7 @@ article summary {
   cursor: pointer;
 }
 article summary ~ * {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 .table-scroll {
   overflow-x: auto;
@@ -512,7 +521,7 @@ article :is(pre, .table-scroll, summary):focus-visible {
 }
 .search-results,
 .search-empty {
-  margin-top: 36px;
+  margin-top: 30px;
 }
 .search-results .row {
   cursor: pointer;
@@ -533,7 +542,7 @@ article :is(pre, .table-scroll, summary):focus-visible {
 /* 404 */
 .game {
   display: grid;
-  gap: 22px;
+  gap: 18px;
 }
 .game canvas {
   width: 100%;
@@ -633,6 +642,7 @@ article :is(pre, .table-scroll, summary):focus-visible {
     margin: 0 1ch 0 0;
   }
   .leader > :last-child {
+    flex: 0 1 auto;
     text-align: right;
   }
   .years {
