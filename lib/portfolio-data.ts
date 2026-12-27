@@ -20,7 +20,7 @@ const UH_ESPORTS_BRAND_GUIDE = "https://www.figma.com/deck/5LuGBEAhIF5lbzO5RgrFv
 
 export const portfolioData = {
   name: "Gage Minamoto",
-  email: "gageminamoto@gmail.com",
+  email: "gage@negi.studio",
   socials: [
     { label: "twitter", url: "https://x.com/gageminamoto" },
     { label: "github", url: "https://github.com/gageminamoto" },
