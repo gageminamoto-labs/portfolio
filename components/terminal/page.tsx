@@ -38,7 +38,7 @@ export function Page({ path, intro, footer = true, children }: PageProps) {
             </nav>
           ) : (
             <h1>
-              <Link href={portfolioData.socials[0].url}>GAGE MINAMOTO</Link>
+              <Link href={portfolioData.socials[0].url}>GAGE MINAMOTO</Link>, DESIGNER
             </h1>
           )}
           <div className="actions" data-no-markdown>

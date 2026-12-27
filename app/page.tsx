@@ -9,7 +9,7 @@ import { getPosts, toEntries } from "@/lib/writing"
 
 export const revalidate = 600
 
-export const metadata: Metadata = pageMetadata({ title: SITE_NAME, description: SITE_DESCRIPTION, path: "/" })
+export const metadata: Metadata = pageMetadata({ title: `${SITE_NAME}, Designer`, description: SITE_DESCRIPTION, path: "/" })
 
 export default async function HomePage() {
   const posts = await getPosts()
