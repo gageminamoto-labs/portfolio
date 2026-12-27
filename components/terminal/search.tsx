@@ -250,7 +250,7 @@ export function Search({ ref, onTheme }: SearchProps) {
       close()
     } else if (href === pathname) {
       close()
-    } else if (href.startsWith("/")) {
+    } else if (href.startsWith("/") && !href.endsWith(".pdf")) {
       leaving.current = true
       expectQuietPage()
       router.push(href)

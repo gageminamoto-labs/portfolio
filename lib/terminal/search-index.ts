@@ -23,6 +23,7 @@ export const STATIC_ENTRIES: SearchEntry[] = [
   ...fromEntries(portfolioData.sideProjects, "project"),
   { title: "Dark theme", href: "theme:dark", kind: "setting", keywords: "mode" },
   { title: "Light theme", href: "theme:light", kind: "setting", keywords: "mode" },
+  { title: "Resume", href: "/resume.pdf", kind: "contact", keywords: "cv work experience" },
   { title: "Email me", href: `mailto:${portfolioData.email}`, kind: "contact", keywords: "mail" },
   ...portfolioData.socials.map(({ label, url }) => ({ title: label, href: url, kind: "contact", keywords: "social" })),
   ...fromEntries(portfolioData.speaking, "talk"),

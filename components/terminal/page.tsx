@@ -53,7 +53,7 @@ export function Page({ path, intro, footer = true, children }: PageProps) {
         <footer className="end">
           <EmailPrompt />
           <div className="links mute">
-            {portfolioData.socials.map(({ label, url }) => (
+            {portfolioData.footer.map(({ label, url }) => (
               <Link key={label} href={url}>
                 {label}
               </Link>

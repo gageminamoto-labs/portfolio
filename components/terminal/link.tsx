@@ -8,9 +8,9 @@ interface LinkProps {
   className?: string
 }
 
-/** Stays in the site for our own pages, and opens anything else in a new tab. */
+/** Stays in the site for our own pages, and opens files and anything else in a new tab. */
 export function Link({ href, children, className }: LinkProps) {
-  if (href.startsWith("/") || href.startsWith("#")) {
+  if ((href.startsWith("/") && !href.endsWith(".pdf")) || href.startsWith("#")) {
     return (
       <NextLink href={href} className={className}>
         {children}
