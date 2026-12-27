@@ -30,7 +30,7 @@ export default async function HomePage() {
         </Section>
         {posts.length > 0 && (
           <Section title="WRITING">
-            <Rows entries={toEntries(posts.slice(0, 3))} />
+            <Rows entries={toEntries(posts.slice(0, 5))} />
           </Section>
         )}
       </Page>
