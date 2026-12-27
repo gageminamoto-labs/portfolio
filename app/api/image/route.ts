@@ -50,7 +50,9 @@ export async function GET(request: NextRequest) {
 
     const buffer = Buffer.from(await response.arrayBuffer())
 
-    const optimized = await sharp(buffer)
+    // Moving GIFs stay moving.
+    const optimized = await sharp(buffer, { animated: true })
+      .autoOrient()
       .resize({ width, withoutEnlargement: true })
       .webp({ quality })
       .toBuffer()

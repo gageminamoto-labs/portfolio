@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import { fetchCachedAllPosts } from "@/lib/notion"
+import { DraftLine } from "@/components/terminal/draft-line"
+import { Page } from "@/components/terminal/page"
+import { Rows, Section } from "@/components/terminal/row"
+import { getEarlyDesignResources } from "@/lib/notion"
 import { PUBLIC_PAGES, pageMetadata } from "@/lib/site"
-import { WritingList } from "./writing-list"
+import { getPosts, toEntries } from "@/lib/writing"
 
 export const revalidate = 600
 
@@ -13,12 +16,28 @@ export const metadata: Metadata = pageMetadata({
 })
 
 export default async function WritingPage() {
-  let initialPosts
-  try {
-    initialPosts = await fetchCachedAllPosts()
-  } catch {
-    // Falls back to client-side fetch via SWR
-  }
-
-  return <WritingList initialPosts={initialPosts} />
+  const [posts, resources] = await Promise.all([getPosts(), getEarlyDesignResources()])
+  const years = Map.groupBy(posts, ({ date }) => date?.slice(0, 4) ?? "UNDATED")
+  return (
+    <Page path={[{ label: "WRITING" }]}>
+      {[...years].map(([year, group]) => (
+        <Section key={year} title={year}>
+          <Rows entries={toEntries(group)} />
+        </Section>
+      ))}
+      {posts.length === 0 && (
+        <section>
+          <p>Nothing published yet.</p>
+          <DraftLine />
+        </section>
+      )}
+      <Section title="RESOURCES">
+        <Rows
+          entries={[
+            { name: "Early design resources", url: PUBLIC_PAGES.earlyDesign.path, detail: `${resources.length} links` },
+          ]}
+        />
+      </Section>
+    </Page>
+  )
 }

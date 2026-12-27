@@ -3,40 +3,34 @@ import "server-only"
 import sharp from "sharp"
 import { isAllowedImageUrl } from "./image-url"
 
-export interface ImageDimensions {
+export interface ImageInfo {
   width: number
   height: number
+  /** A tiny copy, as raw RGB in base64. It colors the dots shown before the photo arrives. */
+  preview: string
+  previewWidth: number
 }
 
-export async function getImageDimensions(src: string): Promise<ImageDimensions | undefined> {
-  let url: URL
-  try {
-    url = new URL(src)
-  } catch {
-    return undefined
-  }
-  if (!isAllowedImageUrl(url)) return undefined
+const PREVIEW_WIDTH = 20
 
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 10_000)
+/** Throws when the image can't be read, so a failure is never cached. */
+export async function readImageInfo(src: string): Promise<ImageInfo> {
+  if (!URL.canParse(src) || !isAllowedImageUrl(new URL(src))) throw new Error("Image host not allowed")
 
-  try {
-    const response = await fetch(src, {
-      headers: { Range: "bytes=0-65535" },
-      signal: controller.signal,
-    })
-    if (!response.ok) return undefined
+  const response = await fetch(src, { cache: "no-store", signal: AbortSignal.timeout(10_000) })
+  if (!response.ok) throw new Error(`Image request returned ${response.status}`)
 
-    const buffer = Buffer.from(await response.arrayBuffer())
-    const { width, height } = await sharp(buffer).metadata()
+  const image = sharp(Buffer.from(await response.arrayBuffer()))
+  // autoOrient swaps the sides of photos stored on their side.
+  const { width, height } = (await image.metadata()).autoOrient
+  const { data, info } = await image
+    .autoOrient()
+    .resize({ width: PREVIEW_WIDTH, height: Math.max(1, Math.round((PREVIEW_WIDTH * height) / width)), fit: "fill" })
+    .flatten({ background: "#ffffff" })
+    .toColorspace("srgb")
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
 
-    if (!width || !height) return undefined
-    return { width, height }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    console.warn(`[image-metadata] Failed to read image dimensions: ${message}`)
-    return undefined
-  } finally {
-    clearTimeout(timeout)
-  }
+  return { width, height, preview: data.toString("base64"), previewWidth: info.width }
 }

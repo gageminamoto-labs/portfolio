@@ -1,9 +1,49 @@
-import { EarlyDesignPage } from "@/components/early-design/early-design-page"
+import type { Metadata } from "next"
+import { Page } from "@/components/terminal/page"
+import { Rows, Section } from "@/components/terminal/row"
+import { getResourceHost, type EarlyDesignResource } from "@/lib/early-design-resources"
 import { getEarlyDesignResources } from "@/lib/notion"
+import type { Entry } from "@/lib/portfolio-data"
+import { PUBLIC_PAGES, pageMetadata } from "@/lib/site"
 
 export const revalidate = 600
 
-export default async function Page() {
+export const metadata: Metadata = pageMetadata({
+  title: "Early design resources · Gage Minamoto",
+  socialTitle: "Early design resources",
+  description: PUBLIC_PAGES.earlyDesign.description,
+  path: PUBLIC_PAGES.earlyDesign.path,
+})
+
+const toEntry = ({ title, url }: EarlyDesignResource): Entry => ({
+  name: title,
+  url,
+  // The Internet Archive serves files from numbered machines.
+  detail: url ? getResourceHost(url).replace(/^.+\.(archive\.org)$/, "$1") : "",
+})
+
+export default async function EarlyDesignPage() {
   const resources = await getEarlyDesignResources()
-  return <EarlyDesignPage resources={resources} />
+  const start = resources.filter(({ note }) => note)
+  const more = resources.filter(({ note }) => !note)
+  return (
+    <Page path={[{ label: "WRITING", href: "/writing" }, { label: "EARLY DESIGN" }]}>
+      <p>{PUBLIC_PAGES.earlyDesign.description}</p>
+      {start.length > 0 && (
+        <Section title="START HERE">
+          {start.map((resource) => (
+            <div key={resource.title}>
+              <Rows entries={[toEntry(resource)]} />
+              <p className="note">{resource.note}</p>
+            </div>
+          ))}
+        </Section>
+      )}
+      {more.length > 0 && (
+        <Section title="KEEP GOING">
+          <Rows entries={more.map(toEntry)} />
+        </Section>
+      )}
+    </Page>
+  )
 }

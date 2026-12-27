@@ -5,6 +5,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects() {
+    // The tools page was retired. Temporary, in case it comes back.
+    return [{ source: "/tools", destination: "/", permanent: false }]
+  },
   async rewrites() {
     return {
       beforeFiles: [
@@ -40,15 +44,6 @@ const nextConfig = {
   },
   turbopack: {
     root: __dirname,
-  },
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "www.google.com",
-        pathname: "/s2/favicons",
-      },
-    ],
   },
 }
 

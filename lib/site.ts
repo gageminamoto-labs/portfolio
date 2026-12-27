@@ -11,9 +11,10 @@ export const PUBLIC_PAGES = {
   home: { path: "/", name: "Home", description: SITE_DESCRIPTION },
   about: { path: "/about", name: "About", description: "Designer based in Hawai'i, focused on building everyday products." },
   writing: { path: "/writing", name: "Writing", description: "Writing by Gage Minamoto." },
-  tools: { path: "/tools", name: "Tools", description: "Everything I build with, stay productive, and keep learning." },
   earlyDesign: { path: "/early-design", name: "Early design resources", description: "A short reading list for people new to design." },
 } as const
+
+const SHARE_IMAGE = { url: "/share.png", width: 1200, height: 630, alt: "Gage Minamoto, part way through a dithered wipe" }
 
 export function absoluteUrl(path = "/") {
   return new URL(path, SITE_URL).toString()
@@ -21,29 +22,25 @@ export function absoluteUrl(path = "/") {
 
 interface PageMetadataOptions {
   title: string
-  description: string
-  path: string
+  description?: string
+  /** Leave out for the site-wide defaults, which have no address of their own. */
+  path?: string
   socialTitle?: string
+  /** Set for articles, which bring their own share image. */
+  article?: { date: string | null }
 }
 
-export function pageMetadata({ title, description, path, socialTitle = title }: PageMetadataOptions): Metadata {
+export function pageMetadata({ title, description, path, socialTitle = title, article }: PageMetadataOptions): Metadata {
+  const shared = { title: socialTitle, description, ...(article ? {} : { images: [SHARE_IMAGE] }) }
+  const site = { siteName: SITE_NAME, locale: "en_US", url: path }
   return {
     title,
     description,
-    alternates: { canonical: path },
-    openGraph: {
-      type: "website",
-      siteName: SITE_NAME,
-      locale: "en_US",
-      url: path,
-      title: socialTitle,
-      description,
-    },
-    twitter: {
-      card: "summary",
-      title: socialTitle,
-      description,
-      creator: TWITTER_HANDLE,
-    },
+    ...(path ? { alternates: { canonical: path } } : {}),
+    ...(article ? { authors: [{ name: SITE_NAME, url: "/" }] } : {}),
+    openGraph: article
+      ? { type: "article", ...site, ...shared, publishedTime: article.date ?? undefined, authors: ["/"] }
+      : { type: "website", ...site, ...shared },
+    twitter: { card: "summary_large_image", ...shared, creator: TWITTER_HANDLE },
   }
 }
