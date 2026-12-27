@@ -1,7 +1,11 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { BAYER } from "@/lib/terminal/wipe"
 
+const DISSOLVE_MS = 600
+/** How much of the snake is part way gone at any moment. */
+const DISSOLVE_BAND = 0.3
 const COLUMNS = 28
 const ROWS = 13
 const DIGITS: Record<string, string[]> = {
@@ -41,6 +45,9 @@ export function Snake({ message }: { message: string }) {
     let growth = 0
     let wait = 0
     let steering = false
+    /** 0 is whole, 1 is gone. */
+    let dissolved = 0
+    let raf = 0
     let timer: ReturnType<typeof setInterval> | undefined
 
     function describe() {
@@ -73,6 +80,8 @@ export function Snake({ message }: { message: string }) {
       queue = []
       state = "play"
       growth = 0
+      cancelAnimationFrame(raf)
+      dissolved = 0
       describe()
     }
 
@@ -123,10 +132,6 @@ export function Snake({ message }: { message: string }) {
         context.arc(x, y, size * radius, 0, 7)
         context.fill()
       }
-      context.fillStyle = styles.getPropertyValue("--mute")
-      context.globalAlpha = 0.4
-      for (let cell = 0; cell < COLUMNS * ROWS; cell++) dot(cell, 0.06)
-      context.globalAlpha = 1
       context.fillStyle = ink
       food.forEach((cell) => dot(cell, 0.34))
 
@@ -155,6 +160,47 @@ export function Snake({ message }: { message: string }) {
           context.fill()
         }
       }
+      if (dissolved) eraseSnake(context, size, ratio)
+
+      // The board goes in underneath, so it shows through where the snake has gone.
+      context.globalCompositeOperation = "destination-over"
+      context.fillStyle = styles.getPropertyValue("--mute")
+      context.globalAlpha = 0.4
+      for (let cell = 0; cell < COLUMNS * ROWS; cell++) dot(cell, 0.06)
+      context.globalAlpha = 1
+      context.globalCompositeOperation = "source-over"
+    }
+
+    /** Clears the snake from head to tail in the site's dither pattern. */
+    function eraseSnake(context: CanvasRenderingContext2D, size: number, ratio: number) {
+      const pixel = size / 8
+      const snap = (value: number) => Math.round(value * ratio) / ratio
+      const edge = dissolved * (1 + DISSOLVE_BAND)
+      body.forEach((cell, index) => {
+        const left = (cell % COLUMNS) * size
+        const top = Math.floor(cell / COLUMNS) * size
+        const gone = (edge - index / body.length) / DISSOLVE_BAND
+        for (let y = 0; y < 8; y++) {
+          for (let x = 0; x < 8; x++) {
+            if (gone <= BAYER[y][x]) continue
+            const x0 = snap(left + x * pixel)
+            const y0 = snap(top + y * pixel)
+            context.clearRect(x0, y0, snap(left + (x + 1) * pixel) - x0, snap(top + (y + 1) * pixel) - y0)
+          }
+        }
+      })
+    }
+
+    function dissolve() {
+      let start = 0
+      const step = (now: number) => {
+        start ||= now
+        const time = Math.min(1, (now - start) / DISSOLVE_MS)
+        dissolved = time < 0.5 ? 2 * time * time : 1 - 2 * (1 - time) ** 2
+        draw()
+        if (time < 1) raf = requestAnimationFrame(step)
+      }
+      raf = requestAnimationFrame(step)
     }
 
     function advance() {
@@ -179,7 +225,11 @@ export function Snake({ message }: { message: string }) {
         if (food.delete(head)) growth += 0.5
         if (growth >= 1) growth--
         else body.pop()
-        if (!food.size) state = "won"
+        if (!food.size) {
+          state = "won"
+          // Only for a person. The snake wins its own games all day.
+          if (steering && !still) dissolve()
+        }
       }
       describe()
       draw()
@@ -247,6 +297,7 @@ export function Snake({ message }: { message: string }) {
 
     return () => {
       clearInterval(timer)
+      cancelAnimationFrame(raf)
       removeEventListener("keydown", handleKey)
       canvas.removeEventListener("pointerdown", handleDown)
       canvas.removeEventListener("pointermove", handleMove)

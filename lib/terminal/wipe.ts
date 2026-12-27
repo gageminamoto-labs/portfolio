@@ -54,7 +54,7 @@ let lastFrame = 0
 let paused = false
 
 /** An 8 by 8 ordered dither, 0 to 1. */
-const BAYER = (() => {
+export const BAYER = (() => {
   let matrix = [[0]]
   while (matrix.length < 8) {
     const size = matrix.length

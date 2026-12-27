@@ -131,6 +131,10 @@ article :is(li, blockquote, td, th, h2, h3, h4) a {
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
 }
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
 button {
   cursor: pointer;
 }
@@ -139,6 +143,20 @@ button:focus-visible {
   outline: 0;
   background: var(--ink);
   color: var(--bg);
+}
+/* Pressing inverts at once, on phones too. Buttons also give a little. */
+a:active,
+button:active {
+  background: var(--ink);
+  color: var(--bg);
+}
+:is(a, button).prompt,
+:is(.actions, .search-line, .zoom) button {
+  transition: scale 0.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease-out;
+}
+:is(a, button).prompt:active,
+:is(.actions, .search-line, .zoom) button:active {
+  scale: 0.97;
 }
 @media (hover: hover) {
   a:hover,
@@ -165,7 +183,7 @@ button:focus-visible {
 kbd {
   color: var(--mute);
 }
-:is(a, button):is(:hover, :focus-visible) kbd {
+:is(a, button):is(:hover, :focus-visible, :active) kbd {
   color: inherit;
 }
 .skip {
@@ -374,7 +392,7 @@ article :is(pre, .table-scroll, summary):focus-visible {
   width: 100%;
   height: auto;
 }
-.photo:is(:hover, :focus-visible) {
+.photo:is(:hover, :focus-visible, :active) {
   background: none;
 }
 .photo:focus-visible {
@@ -395,9 +413,16 @@ article :is(pre, .table-scroll, summary):focus-visible {
   position: absolute;
   padding: 4px 2ch;
   transform: translate(-50%, -50%);
+  animation: appear 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.retry-photo:not(:hover, :focus-visible) {
+.retry-photo:not(:hover, :focus-visible, :active) {
   background: var(--bg);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
 }
 
 /* Enlarged photo: it grows from its place in the article */
@@ -430,9 +455,8 @@ article :is(pre, .table-scroll, summary):focus-visible {
   top: 24px;
   padding: 0 1ch;
   opacity: 0;
-  transition: opacity 0.15s ease-out;
 }
-.zoom button:not(:hover, :focus-visible) {
+.zoom button:not(:hover, :focus-visible, :active) {
   background: var(--bg);
 }
 .zoom.open :is(.zoom-background, button) {
@@ -505,7 +529,6 @@ article :is(pre, .table-scroll, summary):focus-visible {
   right: 0;
   top: 0;
   line-height: var(--line);
-  transition: opacity 0.15s ease-out;
 }
 .search:not(.ready) :is(input, button) {
   opacity: 0;
@@ -694,5 +717,11 @@ article :is(pre, .table-scroll, summary):focus-visible {
   }
   .zoom img {
     transition: none;
+  }
+  .retry-photo {
+    animation: none;
+  }
+  :is(a, button):active {
+    scale: none !important;
   }
 }
