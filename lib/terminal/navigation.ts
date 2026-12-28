@@ -1,4 +1,4 @@
-type Navigation = "first" | "forward" | "quiet"
+export type Navigation = "first" | "forward" | "back" | "quiet"
 
 let next: Navigation = "first"
 
@@ -15,7 +15,12 @@ export function takeNavigation(): Navigation {
   return navigation
 }
 
-/** The next page should appear without a wipe: back, forward, or arriving from search. */
+/** The next page should appear without a wipe, because search draws its own. */
 export function expectQuietPage() {
   next = "quiet"
+}
+
+/** The browser's back or forward button. Some browsers animate a swipe themselves, and twice would be too much. */
+export function expectHistoryPage(event: PopStateEvent) {
+  next = event.hasUAVisualTransition ? "quiet" : "back"
 }

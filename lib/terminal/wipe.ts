@@ -6,7 +6,10 @@
  * It only draws on canvases laid over the page, so it never changes the markup React owns.
  */
 
-const PAGE_SECONDS = 0.6
+import type { Navigation } from "./navigation"
+
+/** Moving between pages. The first load is slower, and lives in globals.css (see "uncover"). */
+const PAGE_SECONDS = 0.3
 const IMAGE_SECONDS = 1
 /** Size of one dot, in CSS pixels. */
 const CELL = 3
@@ -42,7 +45,6 @@ interface Wipe {
 }
 
 const wipes = new Set<Wipe>()
-const pagesSeen = new Set<string>()
 const imagesSeen = new Set<string>()
 /** Photos already downloaded. Holding on to them means a repeat appears at once. */
 const loaded = new Map<string, HTMLImageElement>()
@@ -128,8 +130,8 @@ function drawPhotoDots(dots: Uint32Array, columns: number, rows: number, box: DO
   }
 }
 
-/** Draws every line of text as a row of dots, with gaps so it reads as words. */
-function drawTextDots(dots: Uint32Array, columns: number, rows: number, main: HTMLElement, bottom: number) {
+/** Draws every line of text from the top of the screen down as a row of dots, with gaps so it reads as words. */
+function drawTextDots(dots: Uint32Array, columns: number, rows: number, main: HTMLElement) {
   const range = document.createRange()
   const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -139,10 +141,10 @@ function drawTextDots(dots: Uint32Array, columns: number, rows: number, main: HT
     range.selectNodeContents(leader ? element : node)
     const rects = leader ? [element.getBoundingClientRect()] : [...range.getClientRects()]
     if (!rects.length || !rects[0].width) continue
-    if (rects[0].top + scrollY > bottom) break
+    if (rects[0].top > rows * CELL) break
     const ink = parseColor(getComputedStyle(element).color)
     for (const rect of rects) {
-      const middle = Math.round((rect.top + scrollY + rect.height / 2) / CELL)
+      const middle = Math.round((rect.top + rect.height / 2) / CELL)
       const left = Math.max(0, Math.round(rect.left / CELL))
       const right = Math.min(columns, Math.round(rect.right / CELL))
       for (let x = left; x < right; x++) {
@@ -232,7 +234,7 @@ function step(now: number) {
   const still = prefersStill()
   let moving = false
   let pageEdge = Infinity
-  for (const wipe of wipes) if (!wipe.image) pageEdge = photoEdge(wipe) * CELL
+  for (const wipe of wipes) if (!wipe.image) pageEdge = wipe.top + photoEdge(wipe) * CELL
 
   for (const wipe of wipes) {
     const ready = !wipe.image || isReady(wipe.image)
@@ -369,18 +371,17 @@ export function pauseWipes(value: boolean) {
 /**
  * Call when a page appears.
  * - "first": the document just loaded. The stylesheet reveals the text, so only photos are handled here.
- * - "forward": a link was followed. The page wipes in the first time it is seen.
- * - "quiet": back, forward, a resize or a theme change. Text stays put; unfinished photos carry on.
+ * - "forward": a link was followed. The page wipes in, quickly.
+ * - "back": the browser's back or forward button. The same wipe, from wherever the page was left.
+ * - "quiet": a resize, a theme change, or something else already animating. Text stays put; unfinished photos carry on.
  */
-export function arrive(page: string, how: "first" | "forward" | "quiet") {
+export function arrive(how: Navigation) {
   settle()
   const main = getMain()
-  const isNew = !pagesSeen.has(page)
-  pagesSeen.add(page)
   if (!main || paused) return
 
   const still = prefersStill()
-  const wipePage = how === "forward" && isNew && !still
+  const wipePage = (how === "forward" || how === "back") && !still
   const onScreen: { image: HTMLImageElement; box: DOMRect }[] = []
   const below: HTMLImageElement[] = []
 
@@ -405,17 +406,17 @@ export function arrive(page: string, how: "first" | "forward" | "quiet") {
   if (wipePage) {
     const width = Math.floor(document.documentElement.clientWidth / CELL) * CELL
     const lowest = Math.max(innerHeight, ...onScreen.map(({ box }) => box.bottom))
-    const height = Math.floor(Math.min(document.documentElement.scrollHeight, lowest) / CELL) * CELL
+    const height = Math.floor(Math.min(document.documentElement.scrollHeight - scrollY, lowest) / CELL) * CELL
     const header = main.querySelector("header")?.getBoundingClientRect().top ?? 0
     const line = parseFloat(getComputedStyle(document.body).lineHeight) || 0
     start({
       left: 0,
-      top: 0,
+      top: scrollY,
       width,
       height,
-      startAt: header + line,
+      startAt: Math.max(0, header + line),
       draw: (dots, columns, rows) => {
-        drawTextDots(dots, columns, rows, main, height)
+        drawTextDots(dots, columns, rows, main)
         for (const { image, box } of onScreen) {
           const preview = getPreview(image)
           if (preview) drawPhotoDots(dots, columns, rows, box, Math.round(box.left / CELL), Math.round(box.top / CELL), preview)

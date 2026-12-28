@@ -3,13 +3,11 @@
 import { useTheme } from "next-themes"
 import { useCallback, useEffect } from "react"
 import { flushSync } from "react-dom"
-import { usePathname } from "next/navigation"
 import { arrive, settle } from "@/lib/terminal/wipe"
 
 /** Switches theme, from the "d" key or from search. The old colors wipe away behind a dithered edge (see "Light and dark" in globals.css). */
 export function useThemeSwitch() {
   const { setTheme } = useTheme()
-  const pathname = usePathname()
 
   const change = useCallback(
     (theme: "light" | "dark") => {
@@ -20,9 +18,9 @@ export function useThemeSwitch() {
       root.classList.toggle("dark", theme === "dark")
       root.classList.toggle("light", theme === "light")
       root.style.colorScheme = theme
-      arrive(pathname, "quiet")
+      arrive("quiet")
     },
-    [pathname, setTheme]
+    [setTheme]
   )
 
   const flip = useCallback(() => {
