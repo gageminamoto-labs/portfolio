@@ -144,7 +144,7 @@ button:focus-visible {
   background: var(--ink);
   color: var(--bg);
 }
-/* Pressing inverts at once, on phones too. Buttons also give a little. */
+/* Pressing inverts at once, on phones too. Nothing moves or shrinks. */
 a:active,
 button:active {
   background: var(--ink);
@@ -152,11 +152,7 @@ button:active {
 }
 :is(a, button).prompt,
 :is(.actions, .search-line, .zoom) button {
-  transition: scale 0.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease-out;
-}
-:is(a, button).prompt:active,
-:is(.actions, .search-line, .zoom) button:active {
-  scale: 0.97;
+  transition: opacity 0.15s ease-out;
 }
 @media (hover: hover) {
   a:hover,
@@ -730,8 +726,5 @@ article :is(pre, .table-scroll, summary):focus-visible {
   }
   .retry-photo {
     animation: none;
-  }
-  :is(a, button):active {
-    scale: none !important;
   }
 }
