@@ -215,6 +215,7 @@ kbd {
 .actions {
   display: flex;
   flex: none;
+  gap: 2ch;
   white-space: pre;
 }
 .end,
@@ -682,7 +683,20 @@ article :is(pre, .table-scroll, summary):focus-visible {
   kbd {
     display: none;
   }
-  .actions button,
+  /* The name and the links don't fit on one line. */
+  .top {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .actions {
+    width: 100%;
+  }
+  .actions button {
+    margin-left: auto;
+  }
+  .actions :is(a, button) {
+    padding: 8px 0;
+  }
   .search-line button {
     margin: -8px 0;
     padding: 8px 0;

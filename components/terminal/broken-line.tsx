@@ -17,7 +17,7 @@ export function BrokenLine({ message, onRetry, busy = false }: BrokenLineProps) 
     const element = line.current
     if (!element) return
     const start = "you "
-    const end = " writing"
+    const end = " notes"
     const width = countColumns(element) - start.length - end.length
     if (width < 12) return
     const middle = width >> 1

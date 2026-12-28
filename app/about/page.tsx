@@ -6,8 +6,8 @@ import { portfolioData } from "@/lib/portfolio-data"
 import { PUBLIC_PAGES, pageMetadata } from "@/lib/site"
 
 export const metadata: Metadata = pageMetadata({
-  title: "About | Gage Minamoto",
-  socialTitle: "About",
+  title: "Info | Gage Minamoto",
+  socialTitle: "Info",
   description: PUBLIC_PAGES.about.description,
   path: PUBLIC_PAGES.about.path,
 })
@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
 export default function AboutPage() {
   const { work, sideProjects, speaking, freeTime } = portfolioData
   return (
-    <Page path={[{ label: "ABOUT" }]}>
+    <Page path={[{ label: "INFO" }]}>
       <div className="stack">
         <p>Software designer based in Hawai&apos;i, focused on building everyday products.</p>
         <p>

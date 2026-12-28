@@ -27,7 +27,7 @@ export default async function EarlyDesignPage() {
   const start = resources.filter(({ note }) => note)
   const more = resources.filter(({ note }) => !note)
   return (
-    <Page path={[{ label: "WRITING", href: "/writing" }, { label: "EARLY DESIGN" }]}>
+    <Page path={[{ label: "NOTES", href: "/writing" }, { label: "RESOURCES" }]}>
       <p>{PUBLIC_PAGES.earlyDesign.description}</p>
       {start.length > 0 && (
         <Section title="START HERE">

@@ -7,7 +7,7 @@ import { useRetry } from "@/components/terminal/use-retry"
 export default function ArticleError({ reset }: { reset: () => void }) {
   const { retry, busy } = useRetry(reset)
   return (
-    <Page path={[{ label: "WRITING", href: "/writing" }]}>
+    <Page path={[{ label: "NOTES", href: "/writing" }]}>
       <BrokenLine message="Lost the connection on the way to this article." onRetry={retry} busy={busy} />
     </Page>
   )

@@ -13,8 +13,8 @@ export default function NotFound() {
         <Rows
           entries={[
             { name: "Home", url: "/", detail: "start over" },
-            { name: "About", url: "/about", detail: "who I am" },
-            { name: "Writing", url: "/writing", detail: "all posts" },
+            { name: "Info", url: "/about", detail: "who I am" },
+            { name: "Notes", url: "/writing", detail: "all notes" },
           ]}
         />
       </Section>

@@ -20,8 +20,7 @@ export default async function HomePage() {
         intro={
           <p>
             Software designer building at <Link href="https://negi.studio">Negi</Link> and growing Hawai&apos;i&apos;s{" "}
-            <Link href="https://piiku.co/">local design community</Link>. A little more lives in{" "}
-            <Link href="/about">about</Link> and <Link href="/writing">writing</Link>.
+            <Link href="https://piiku.co/">local design community</Link>.
           </p>
         }
       >
@@ -29,7 +28,7 @@ export default async function HomePage() {
           <Rows entries={portfolioData.projects} />
         </Section>
         {posts.length > 0 && (
-          <Section title="WRITING">
+          <Section title="NOTES">
             <Rows entries={toEntries(posts.slice(0, 5))} />
           </Section>
         )}

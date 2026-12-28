@@ -8,7 +8,7 @@ export const revalidate = 600
 export async function GET() {
   const [posts, resources] = await Promise.all([listPublishedPosts(), getEarlyDesignResources()])
   const entries: SearchEntry[] = [
-    ...posts.map(({ title, slug }) => ({ title, href: `/writing/${slug}`, kind: "writing" })),
+    ...posts.map(({ title, slug }) => ({ title, href: `/writing/${slug}`, kind: "note" })),
     ...resources.flatMap(({ title, url }) => (url ? [{ title, href: url, kind: "reading" }] : [])),
   ]
   return Response.json({ entries })

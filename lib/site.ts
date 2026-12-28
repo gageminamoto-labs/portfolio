@@ -9,8 +9,8 @@ export const PERSON_ID = `${SITE_URL}/#person`
 
 export const PUBLIC_PAGES = {
   home: { path: "/", name: "Home", description: SITE_DESCRIPTION },
-  about: { path: "/about", name: "About", description: "Designer based in Hawai'i, focused on building everyday products." },
-  writing: { path: "/writing", name: "Writing", description: "Writing by Gage Minamoto." },
+  about: { path: "/about", name: "Info", description: "Designer based in Hawai'i, focused on building everyday products." },
+  writing: { path: "/writing", name: "Notes", description: "Notes by Gage Minamoto." },
   earlyDesign: { path: "/early-design", name: "Early design resources", description: "A short reading list for people new to design." },
 } as const
 

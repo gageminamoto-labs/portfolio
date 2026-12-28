@@ -16,8 +16,8 @@ const fromEntries = (entries: Entry[], kind: string): SearchEntry[] =>
 /** What search knows straight away. Articles and reading come from /api/search. */
 export const STATIC_ENTRIES: SearchEntry[] = [
   { title: "Home", href: "/", kind: "page" },
-  { title: "About", href: "/about", kind: "page", keywords: "bio work speaking" },
-  { title: "Writing", href: "/writing", kind: "page", keywords: "blog posts" },
+  { title: "Info", href: "/about", kind: "page", keywords: "about bio work speaking" },
+  { title: "Notes", href: "/writing", kind: "page", keywords: "writing blog posts" },
   { title: "Early design resources", href: "/early-design", kind: "page", keywords: "reading list" },
   ...fromEntries(portfolioData.projects, "project"),
   ...fromEntries(portfolioData.sideProjects, "project"),

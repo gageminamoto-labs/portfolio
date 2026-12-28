@@ -91,7 +91,7 @@ export function Terminal({ children }: { children: ReactNode }) {
 export function SearchButton() {
   const terminal = useContext(TerminalContext)
   return (
-    <button type="button" onClick={terminal?.openSearch}>
+    <button type="button" onClick={terminal?.openSearch} data-no-markdown>
       <kbd aria-hidden="true">[/] </kbd>search
     </button>
   )

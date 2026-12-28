@@ -9,8 +9,8 @@ import { getPosts, toEntries } from "@/lib/writing"
 export const revalidate = 600
 
 export const metadata: Metadata = pageMetadata({
-  title: "Writing | Gage Minamoto",
-  socialTitle: "Writing",
+  title: "Notes | Gage Minamoto",
+  socialTitle: "Notes",
   description: PUBLIC_PAGES.writing.description,
   path: PUBLIC_PAGES.writing.path,
 })
@@ -19,7 +19,7 @@ export default async function WritingPage() {
   const [posts, resources] = await Promise.all([getPosts(), getEarlyDesignResources()])
   const years = Map.groupBy(posts, ({ date }) => date?.slice(0, 4) ?? "UNDATED")
   return (
-    <Page path={[{ label: "WRITING" }]}>
+    <Page path={[{ label: "NOTES" }]}>
       {[...years].map(([year, group]) => (
         <Section key={year} title={year}>
           <Rows entries={toEntries(group)} />

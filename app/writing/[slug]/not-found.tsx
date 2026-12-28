@@ -7,12 +7,12 @@ import { toEntries } from "@/lib/writing"
 export default async function ArticleNotFound() {
   const posts = await listPublishedPosts()
   return (
-    <Page path={[{ label: "WRITING", href: "/writing" }, { label: "404" }]} footer={false}>
+    <Page path={[{ label: "NOTES", href: "/writing" }, { label: "404" }]} footer={false}>
       <Snake message="Article not found." />
       <Section title="OR GO TO">
         <Rows
           entries={[
-            { name: "Writing", url: "/writing", detail: posts.length ? `${posts.length} posts` : "all posts" },
+            { name: "Notes", url: "/writing", detail: posts.length ? `${posts.length} notes` : "all notes" },
             ...toEntries(posts.slice(0, 2)),
           ]}
         />

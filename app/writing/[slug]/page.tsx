@@ -53,7 +53,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   return (
     <>
       <JsonLd data={articleJsonLd(post)} />
-      <Page path={[{ label: "WRITING", href: "/writing" }]}>
+      <Page path={[{ label: "NOTES", href: "/writing" }]}>
         <article>
           <header className="row">
             <h1>{post.title}</h1>

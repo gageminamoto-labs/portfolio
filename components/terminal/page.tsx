@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { portfolioData } from "@/lib/portfolio-data"
+import { PUBLIC_PAGES } from "@/lib/site"
 import { Arrive } from "./arrive"
 import { EmailPrompt } from "./email-prompt"
 import { Link } from "./link"
@@ -19,7 +20,7 @@ interface PageProps {
   children: ReactNode
 }
 
-/** The frame around every page: name, path, search and footer. */
+/** The frame around every page: name, path, links, search and footer. */
 export function Page({ path, intro, footer = true, children }: PageProps) {
   return (
     <main id="main-content">
@@ -40,9 +41,11 @@ export function Page({ path, intro, footer = true, children }: PageProps) {
               <Link href={portfolioData.socials[0].url}>GAGE MINAMOTO</Link>, DESIGNER
             </h1>
           )}
-          <div className="actions" data-no-markdown>
+          <nav className="actions" aria-label="Main">
+            <Link href={PUBLIC_PAGES.writing.path}>notes</Link>{" "}
+            <Link href={PUBLIC_PAGES.about.path}>info</Link>
             <SearchButton />
-          </div>
+          </nav>
         </div>
         {intro}
       </header>
