@@ -1,6 +1,5 @@
 "use client"
 
-import { usePathname } from "next/navigation"
 import {
   createContext,
   useCallback,
@@ -11,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import { expectQuietPage } from "@/lib/terminal/navigation"
+import { expectHistoryPage } from "@/lib/terminal/navigation"
 import { arrive, settle, watchPhotos } from "@/lib/terminal/wipe"
 import { PhotoZoom } from "./photo-zoom"
 import { Search, type SearchHandle } from "./search"
@@ -23,7 +22,6 @@ const TerminalContext = createContext<{ openSearch: () => void } | null>(null)
 export function Terminal({ children }: { children: ReactNode }) {
   const search = useRef<SearchHandle>(null)
   const [zoomed, setZoomed] = useState(false)
-  const pathname = usePathname()
   const { change, flip } = useThemeSwitch()
 
   const openSearch = useCallback(() => search.current?.open(), [])
@@ -32,8 +30,8 @@ export function Terminal({ children }: { children: ReactNode }) {
   useEffect(() => watchPhotos(), [])
 
   useEffect(() => {
-    addEventListener("popstate", expectQuietPage)
-    return () => removeEventListener("popstate", expectQuietPage)
+    addEventListener("popstate", expectHistoryPage)
+    return () => removeEventListener("popstate", expectHistoryPage)
   }, [])
 
   useEffect(() => {
@@ -45,14 +43,14 @@ export function Terminal({ children }: { children: ReactNode }) {
       width = innerWidth
       settle()
       clearTimeout(timer)
-      timer = setTimeout(() => arrive(pathname, "quiet"), 120)
+      timer = setTimeout(() => arrive("quiet"), 120)
     }
     addEventListener("resize", handleResize)
     return () => {
       clearTimeout(timer)
       removeEventListener("resize", handleResize)
     }
-  }, [pathname])
+  }, [])
 
   useEffect(() => {
     if (zoomed) return

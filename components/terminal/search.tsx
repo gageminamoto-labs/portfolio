@@ -63,7 +63,6 @@ export function Search({ ref, onTheme }: SearchProps) {
   const returnTo = useRef<HTMLElement | null>(null)
   const leaving = useRef(false)
   const fetched = useRef(false)
-  const pathRef = useRef(pathname)
 
   const hits = useMemo(() => findEntries(entries, query), [entries, query])
 
@@ -114,7 +113,7 @@ export function Search({ ref, onTheme }: SearchProps) {
       if (returnTo.current?.isConnected) returnTo.current.focus({ preventScroll: true })
       returnTo.current = null
       pauseWipes(false)
-      arrive(pathRef.current, "quiet")
+      arrive("quiet")
     }
   }, [placeCursor])
 
@@ -192,7 +191,6 @@ export function Search({ ref, onTheme }: SearchProps) {
 
   // A result was opened, or Back was pressed: the new page is in place, so reveal it.
   useLayoutEffect(() => {
-    pathRef.current = pathname
     if (!target.current && !progress.current) return
     const main = getMain()
     if (main) main.inert = true
