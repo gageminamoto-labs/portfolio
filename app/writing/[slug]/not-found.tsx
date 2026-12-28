@@ -1,26 +1,22 @@
-"use client"
+import { Page } from "@/components/terminal/page"
+import { Rows, Section } from "@/components/terminal/row"
+import { Snake } from "@/components/terminal/snake"
+import { listPublishedPosts } from "@/lib/public-routes"
+import { toEntries } from "@/lib/writing"
 
-import Link from "next/link"
-import { motion, useReducedMotion } from "framer-motion"
-import { fadeUp, noMotion, stagger } from "@/lib/animations"
-
-export default function ArticleNotFound() {
-  const shouldReduceMotion = useReducedMotion()
-  const item = shouldReduceMotion ? noMotion : fadeUp
-
+export default async function ArticleNotFound() {
+  const posts = await listPublishedPosts()
   return (
-    <motion.main
-      id="main-content"
-      className="mx-auto max-w-xl px-6 py-16 md:py-24"
-      variants={shouldReduceMotion ? undefined : stagger}
-      initial="hidden"
-      animate="show"
-    >
-      <motion.div variants={item}>
-        <h1 className="text-2xl font-semibold tracking-tight">Article not found</h1>
-        <p className="mt-4 text-sm text-muted-foreground">This article may have moved or is no longer published.</p>
-        <Link href="/writing" className="mt-6 inline-block text-sm text-muted-foreground underline decoration-dashed decoration-2 underline-offset-4 hover:text-foreground">Back to writing</Link>
-      </motion.div>
-    </motion.main>
+    <Page path={[{ label: "NOTES", href: "/writing" }, { label: "404" }]} footer={false}>
+      <Snake message="Article not found." />
+      <Section title="OR GO TO">
+        <Rows
+          entries={[
+            { name: "Notes", url: "/writing", detail: posts.length ? `${posts.length} notes` : "all notes" },
+            ...toEntries(posts.slice(0, 2)),
+          ]}
+        />
+      </Section>
+    </Page>
   )
 }

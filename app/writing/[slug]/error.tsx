@@ -1,26 +1,14 @@
 "use client"
 
-import Link from "next/link"
-import { motion, useReducedMotion } from "framer-motion"
-import { fadeUp, noMotion, stagger } from "@/lib/animations"
+import { BrokenLine } from "@/components/terminal/broken-line"
+import { Page } from "@/components/terminal/page"
+import { useRetry } from "@/components/terminal/use-retry"
 
-export default function ArticleError() {
-  const shouldReduceMotion = useReducedMotion()
-  const item = shouldReduceMotion ? noMotion : fadeUp
-
+export default function ArticleError({ reset }: { reset: () => void }) {
+  const { retry, busy } = useRetry(reset)
   return (
-    <motion.main
-      id="main-content"
-      className="mx-auto max-w-xl px-6 py-16 md:py-24"
-      variants={shouldReduceMotion ? undefined : stagger}
-      initial="hidden"
-      animate="show"
-    >
-      <motion.div variants={item}>
-        <h1 className="text-2xl font-semibold tracking-tight">Article unavailable</h1>
-        <p className="mt-4 text-sm text-muted-foreground">The article could not be loaded. Please try again shortly.</p>
-        <Link href="/writing" className="mt-6 inline-block text-sm text-muted-foreground underline decoration-dashed decoration-2 underline-offset-4 hover:text-foreground">Back to writing</Link>
-      </motion.div>
-    </motion.main>
+    <Page path={[{ label: "NOTES", href: "/writing" }]}>
+      <BrokenLine message="Lost the connection on the way to this article." onRetry={retry} busy={busy} />
+    </Page>
   )
 }

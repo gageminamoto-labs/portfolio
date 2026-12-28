@@ -1,136 +1,47 @@
-"use client"
-
-import { useState } from "react"
-import { motion, useReducedMotion } from "framer-motion"
-import { useTheme } from "next-themes"
-import { BackLink } from "@/components/back-link"
-import { Section } from "@/components/section"
-import { BioSection, bodyCopyClassName } from "@/components/bio-section"
-import { HoverLink } from "@/components/hover-link"
-import { CursorTrail } from "@/components/cursor-trail"
-import { ProjectCarousel } from "@/components/project-carousel"
-import { useGradientWord } from "@/components/gradient-word-context"
-import { IconGlasses, IconMessage, IconPin, IconSuitcase } from "@/components/site-icons"
+import type { Metadata } from "next"
+import { Link } from "@/components/terminal/link"
+import { Page } from "@/components/terminal/page"
+import { Rows, Section } from "@/components/terminal/row"
 import { portfolioData } from "@/lib/portfolio-data"
-import { formatFeatureDescriptionMobile } from "@/lib/timeline-period"
-import { TimelineSection } from "@/components/timeline-section"
-import { fadeUp, noMotion, stagger } from "@/lib/animations"
-import dynamic from "next/dynamic"
+import { PUBLIC_PAGES, pageMetadata } from "@/lib/site"
 
-const Penflow = dynamic(
-  () => import("penflow/react").then((m) => m.Penflow),
-  {
-    ssr: false,
-    // Penflow is client-only. Keep its final canvas footprint in the initial
-    // render so loading the module and font cannot move the content below it.
-    loading: () => <span aria-hidden="true" className="block h-[79px] w-[160px]" />,
-  }
-)
+export const metadata: Metadata = pageMetadata({
+  title: "Info | Gage Minamoto",
+  socialTitle: "Info",
+  description: PUBLIC_PAGES.about.description,
+  path: PUBLIC_PAGES.about.path,
+})
 
 export default function AboutPage() {
-  const { extendedBio, speaking, timeline, projects } = portfolioData
-  const [penflowKey, setPenflowKey] = useState(0)
-  const { setActiveWord, setCursorTrailActive } = useGradientWord()
-  const { resolvedTheme } = useTheme()
-  const shouldReduceMotion = useReducedMotion()
-  const item = shouldReduceMotion ? noMotion : fadeUp
-  const penflowColor = resolvedTheme === "dark" ? "#ffffff" : "#0f1117"
+  const { work, sideProjects, speaking, freeTime } = portfolioData
   return (
-    <motion.main
-      id="main-content"
-      className="mx-auto flex min-h-screen max-w-xl flex-col gap-(--page-section-gap) px-6 py-16 md:py-24"
-      variants={shouldReduceMotion ? undefined : stagger}
-      initial="hidden"
-      animate="show"
-    >
-      <motion.header variants={item} className="flex flex-col gap-6">
-        <BackLink href="/">Home</BackLink>
-        <div className="flex flex-col gap-4">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground [text-wrap:balance]">
-            About
-          </h1>
-          <BioSection
-            bio={extendedBio}
-            onWordChange={(word) => { setActiveWord(word) }}
-            onUserClick={() => { setCursorTrailActive(true) }}
-          />
-          <button
-            type="button"
-            className="mt-2 h-[79px] w-fit cursor-pointer overflow-hidden [&_canvas]:!w-auto [&_canvas]:-mt-4"
-            onClick={() => setPenflowKey((k) => k + 1)}
-            aria-label="Replay signature animation"
-          >
-            <Penflow
-              text="gage"
-              fontUrl="/fonts/BrittanySignature.ttf"
-              color={penflowColor}
-              size={48}
-              lineHeight={1.6}
-              animate
-              playheadKey={penflowKey}
-            />
-          </button>
-        </div>
-      </motion.header>
-
-      {/* Sections */}
-      <motion.div variants={item} className="flex flex-col gap-(--page-section-gap)">
-        <TimelineSection
-          items={timeline}
-          icon={<IconSuitcase className="h-3.5 w-3.5" />}
-        />
-
-        <Section title="Projects" icon={<IconPin className="h-3.5 w-3.5" />}>
-          <div className={`${bodyCopyClassName} text-muted-foreground`}>
-            <p>
-              More often than not, I&apos;ll be working on a side project, testing a tool, making something I need that doesn&apos;t exist, or just scratching a creative itch.
-            </p>
-          </div>
-          <div className="min-w-0 max-w-full">
-            <ProjectCarousel projects={projects} />
-          </div>
-        </Section>
-
-        <Section title="Hobbies" icon={<IconGlasses className="h-3.5 w-3.5" />}>
-          <div className={`${bodyCopyClassName} text-foreground`}>
-            <p>
-              Pokémon cards, TTRPGs, developing PICO-8 games, analog photography, design books, camping
-            </p>
-          </div>
-        </Section>
-
-        <Section title="Features" icon={<IconMessage className="h-3.5 w-3.5" />}>
-          <div className="flex flex-col gap-3">
-            {speaking.map((item) => (
-              <div key={item.name} className="flex items-baseline gap-2 min-w-0 overflow-hidden">
-                {item.url ? (
-                  <HoverLink
-                    href={item.url}
-                    truncate
-                    className="min-w-0 flex-1 font-medium no-underline decoration-transparent hover:decoration-primary"
-                  >
-                    {item.name}
-                  </HoverLink>
-                ) : (
-                  <span className="min-w-0 flex-1 truncate font-medium text-foreground">{item.name}</span>
-                )}
-                {item.description && (
-                  <>
-                    <span className="shrink-0 text-sm text-muted-foreground md:hidden">
-                      {formatFeatureDescriptionMobile(item.description)}
-                    </span>
-                    <span className="hidden shrink-0 text-sm text-muted-foreground md:inline">
-                      {item.description}
-                    </span>
-                  </>
-                )}
-              </div>
-            ))}
-          </div>
-        </Section>
-      </motion.div>
-
-      <CursorTrail />
-    </motion.main>
+    <Page path={[{ label: "INFO" }]}>
+      <div className="stack">
+        <p>Software designer based in Hawai&apos;i, focused on building everyday products.</p>
+        <p>
+          I first stepped into design through esports and brand marketing at the{" "}
+          <Link href="https://www.hawaii.edu/">University of Hawaiʻi Esports</Link>, then continued at{" "}
+          <Link href="https://www.servco.com/">Servco</Link>.
+        </p>
+        <p>
+          I then started <Link href="https://negi.studio/">Negi</Link>, a design studio I co-founded with{" "}
+          <Link href="https://www.michellesunnyside.com/">Michelle</Link>, where we design thoughtful software for
+          passionate communities. Craft is still rare, but deeply needed. Follow our journey{" "}
+          <Link href="https://www.linkedin.com/company/negi-studio/">here</Link>.
+        </p>
+      </div>
+      <Section title="WORK">
+        <Rows entries={work} />
+      </Section>
+      <Section title="SIDE PROJECTS">
+        <Rows entries={sideProjects} />
+      </Section>
+      <Section title="SPEAKING">
+        <Rows entries={speaking} />
+      </Section>
+      <Section title="FREE TIME">
+        <Rows entries={freeTime} />
+      </Section>
+    </Page>
   )
 }

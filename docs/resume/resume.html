@@ -1,0 +1,128 @@
+<!doctype html>
+<!--
+  The source of public/resume.pdf, one US Letter page in the site's style.
+  After editing, make the PDF again from the project folder (macOS):
+
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+    --no-pdf-header-footer --print-to-pdf=public/resume.pdf docs/resume/resume.html
+
+  The PDF is public: leave out a phone number and home address.
+  The font has no ʻokina, so this page uses the matching ‘ mark.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gage Minamoto, Designer: Resume</title>
+    <style>
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("../../app/fonts/jetbrains/JetBrainsMono-Regular.ttf");
+      }
+      @page { size: 8.5in 11in; margin: 0; }
+      * { box-sizing: border-box; margin: 0; padding: 0; font: inherit; }
+      html { background: #f9f9fa; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body {
+        width: 8.5in; height: 11in; padding: 40pt 46pt; overflow: hidden;
+        display: flex; flex-direction: column; justify-content: space-between;
+        color: #1c1c1e; font: 400 8.8pt/13.4pt "JetBrains Mono", monospace;
+        font-variant-ligatures: none;
+      }
+      a { color: inherit; text-underline-offset: 2.5pt; text-decoration-thickness: .6pt; }
+      h1, h2 { text-transform: uppercase; }
+      h2 { margin-bottom: 6pt; }
+      ul { list-style: none; }
+      p, li { color: #66666b; text-wrap: pretty; }
+      .links { display: flex; gap: 2ch; margin-top: 6pt; }
+      .links a { color: #1c1c1e; }
+      .links .right { margin-left: auto; }
+      .row { display: flex; align-items: baseline; gap: 1ch; color: #1c1c1e; }
+      .row i { flex: 1; border-bottom: 1pt dotted #b4b4b9; }
+      .job + .job { margin-top: 8pt; }
+      .job li { padding-left: 2ch; text-indent: -2ch; }
+      .job li::before { content: "- "; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Gage Minamoto, Designer</h1>
+      <div class="links">
+        <a href="https://gageminamoto.com">gageminamoto.com</a>
+        <a href="mailto:gage@negi.studio">gage@negi.studio</a>
+        <a class="right" href="https://x.com/gageminamoto">twitter</a>
+        <a href="https://github.com/gageminamoto">github</a>
+        <a href="https://linkedin.com/in/gageminamoto">linkedin</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>Experience</h2>
+      <div class="job">
+        <h3 class="row"><span><a href="https://negi.studio">Negi Studio</a>, co-founder &amp; designer</span><i></i><span>Jan 2026 - now</span></h3>
+        <ul>
+          <li>Co-founded a two-designer studio that designs and ships in startups’ codebases, including brand and identity work.</li>
+          <li>Redesigned the Castle Resorts site around the path from property to booking, and launched it in under 4 months.</li>
+          <li>Built its reusable design system in code for 20 properties and 5 booking engines.</li>
+        </ul>
+      </div>
+      <div class="job">
+        <h3 class="row"><span>Self-employed, product &amp; visual designer</span><i></i><span>2024 - 2026</span></h3>
+        <ul>
+          <li>Designed digital platforms, campaign assets, and rebrands for 10+ local clients.</li>
+          <li>Built Aura Finance a coded “design playground” and handed its onboarding redesign to engineering in code.</li>
+        </ul>
+      </div>
+      <div class="job">
+        <h3 class="row"><span><a href="https://www.nvidia.com">NVIDIA</a>, generative AI analyst</span><i></i><span>Sep 2024 - Aug 2025</span></h3>
+        <ul>
+          <li>Evaluated 20k+ AI samples, improving accuracy.</li>
+          <li>Refined QC feedback for the Data Factory team to keep NeMo LLM training data high quality.</li>
+        </ul>
+      </div>
+      <div class="job">
+        <h3 class="row"><span><a href="https://www.figma.com/deck/5LuGBEAhIF5lbzO5RgrFvc/2025-UHE-Brand-Guides">University of Hawai‘i Esports</a>, creative director</span><i></i><span>Jan 2023 - Jan 2025</span></h3>
+        <ul>
+          <li>Led a 5-person design team to Esports Collegiate Program of the Year.</li>
+          <li>Overhauled the brand and guidelines, with a visual system used across 1,300+ gamers and multiple teams.</li>
+          <li>Grew Instagram followers 36% through new campaigns.</li>
+        </ul>
+      </div>
+      <div class="job">
+        <h3 class="row"><span><a href="https://umiapp.co">Umi</a>, product designer, contract</span><i></i><span>Jul 2024 - Sep 2024</span></h3>
+        <ul>
+          <li>Reworked TV-clip language lessons with video overlays, closed captions, and sentence breakdowns for 10,000+ paid subscribers on iOS and Android.</li>
+          <li>Ran 20 user tests and built a design system that simplified onboarding ahead of a funding round.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Side projects</h2>
+      <div class="job">
+        <h3 class="row"><span><a href="https://mizen.recipes">Mizen</a></span><i></i><span>AI cooking assistant</span></h3>
+        <p>Turns messy online recipes into a clear, guided cooking flow. Designed and built from 0 to 1 in Next.js.</p>
+      </div>
+      <div class="job">
+        <h3 class="row"><span>Karaoke</span><i></i><span>web app, in alpha</span></h3>
+        <p>Sing along to YouTube songs with timed lyrics, a queue, and microphone effects. Built in React.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tools</h2>
+      <p>Design: Figma, Paper, Motion, prototyping, visual design, typography</p>
+      <p>Build: Codex, Claude Code, React, Next.js, TypeScript, CSS, Tailwind CSS, shadcn, Base UI, Linear</p>
+    </section>
+
+    <section>
+      <h2>Talks</h2>
+      <div class="row"><span><a href="https://uxhiconference.com">UXHI Conference</a></span><i></i><span>2026</span></div>
+      <div class="row"><span><a href="https://luma.com/dkxxm2tz">Pi‘ikū Alumni Panel</a></span><i></i><span>2026</span></div>
+      <div class="row"><span><a href="https://lu.ma/aljkkoaw">HNL Tech Week</a></span><i></i><span>2024</span></div>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <div class="row"><span>University of Hawai‘i at Mānoa, BBA in Management Information Systems</span><i></i><span>2020 - 2024</span></div>
+    </section>
+  </body>
+</html>

@@ -9,7 +9,7 @@ export const earlyDesignResources: EarlyDesignResource[] = [
   {
     title: "Interface Craft",
     url: "https://interfacecraft.dev/",
-    note: "Interface craft is a must for early and experienced designers. There’s a level of craft all designers should strive for, and this course shares practical lessons on how to get there.",
+    note: "There’s a level of craft all designers should strive for, and this course shares practical lessons on how to get there.",
   },
   {
     title: "Design of Everyday Things",
@@ -24,19 +24,29 @@ export const earlyDesignResources: EarlyDesignResource[] = [
   {
     title: "Family Values",
     url: "https://benji.org/family-values",
-    note: "Family is regarded as an app that went above and beyond the industry in simple delight. Learn Benji and his team's design principles for creating such a wonderful experience.",
+    note: "Learn Benji's and his team's design principles for creating a wonderful experience.",
   },
-  { title: "Developing taste", url: "https://emilkowal.ski/ui/developing-taste" },
   {
     title: "Output isn't design",
     url: "https://linear.app/now/output-isn-t-design",
-    note: "This is something I revisit regularly. It's a reminder of where a designer's value lies, which matters even more as output becomes more and more democratized.",
+    note: "I revisit this regularly as a reminder of where a designer's value lies, which matters even more as output becomes more democratized.",
   },
-  { title: "Novelty", url: "https://rauno.me/craft/novelty" },
   {
     title: "Animating in public",
     url: "https://emilkowal.ski/ui/animating-in-public",
     note: "Like we shared in our talk, Impossible to Ignore, many of the opportunities I've gotten came from being curious and sharing that passion with others.",
+  },
+  {
+    title: "Developing taste",
+    url: "https://emilkowal.ski/ui/developing-taste",
+  },
+  {
+    title: "Design is a Search",
+    url: "https://x.com/karrisaarinen/status/1999730838280503775",
+  },
+  {
+    title: "Novelty",
+    url: "https://rauno.me/craft/novelty",
   },
   {
     title: "How to Do Great Work",
@@ -59,9 +69,16 @@ export const earlyDesignResources: EarlyDesignResource[] = [
     url: "https://linear.app/now/why-is-quality-so-rare",
   },
   {
-    // Title from YouTube oEmbed for https://www.youtube.com/watch?v=0pfidFgk7G8
     title: "The types of portfolios that get designers hired",
     url: "https://www.youtube.com/watch?v=0pfidFgk7G8",
+  },
+  {
+    title: "Agenti-quette",
+    url: "https://www.agentiquette.dev/",
+  },
+  {
+    title: "Design Engineering Nights by Granoola",
+    url: "https://youtube.com/playlist?list=PL4tqAmtnUMjO4EmmwJ-D2edgLardYJrvv",
   },
 ]
 

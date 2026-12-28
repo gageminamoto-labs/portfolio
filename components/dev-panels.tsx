@@ -2,16 +2,14 @@
 
 import { useSyncExternalStore } from "react"
 import { Agentation } from "agentation"
-import { DialRoot } from "dialkit"
-import { TypographyDials } from "@/components/typography-dials"
 
 const STORAGE_KEY = "devtools-hidden"
 
 /**
- * Development-only overlays (DialKit tuning panel and Agentation).
- * Add `?devtools=off` to any URL to hide them for the rest of the tab
+ * Agentation, in development only.
+ * Add `?devtools=off` to any URL to hide it for the rest of the tab
  * session (handy for clean screenshots or testing on a phone/simulator);
- * `?devtools=on` brings them back.
+ * `?devtools=on` brings it back.
  */
 function readHidden() {
   const flag = new URLSearchParams(window.location.search).get("devtools")
@@ -26,16 +24,8 @@ function readHidden() {
 
 const noSubscribe = () => () => {}
 
-export function DevPanels({ agentation }: { agentation: boolean }) {
+export function DevPanels() {
   // Hidden during the server render; decided from the URL on the client.
   const hidden = useSyncExternalStore(noSubscribe, readHidden, () => true)
-
-  if (hidden) return null
-  return (
-    <>
-      {agentation && <Agentation endpoint="http://localhost:4747" />}
-      <TypographyDials />
-      <DialRoot />
-    </>
-  )
+  return hidden ? null : <Agentation endpoint="http://localhost:4747" />
 }

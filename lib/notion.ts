@@ -4,8 +4,7 @@ import type {
   BlockObjectResponse,
   PageObjectResponse,
 } from "@notionhq/client/build/src/api-endpoints"
-import { resolveToolLink } from "./affiliate-links"
-import { getImageDimensions, type ImageDimensions } from "./image-metadata"
+import { readImageInfo, type ImageInfo } from "./image-metadata"
 import { displayWritingTitle } from "./writing-display"
 import { slugify } from "./utils"
 import {
@@ -151,18 +150,6 @@ async function fetchAllWritingPostsForDatabase(
   return mapWritingPosts(allPages)
 }
 
-export async function fetchLatestPosts(limit = 3): Promise<NotionWritingPost[]> {
-  const databaseId = process.env.NOTION_BLOG_DATABASE_ID
-
-  if (!databaseId) {
-    warnMissingDatabaseId()
-    return []
-  }
-
-  const posts = await fetchAllWritingPostsForDatabase(databaseId)
-  return posts.slice(0, limit)
-}
-
 export async function fetchAllPosts(): Promise<NotionWritingPost[]> {
   const databaseId = process.env.NOTION_BLOG_DATABASE_ID
 
@@ -258,108 +245,7 @@ export async function resolveWritingPostBySlug(slug: string): Promise<{
 
 export type NotionBlock = BlockObjectResponse & {
   children?: NotionBlock[]
-  imageDimensions?: ImageDimensions
-}
-
-// ─── Tools ───────────────────────────────────────────────────────────
-
-export type ToolCategory = string
-
-export interface NotionToolItem {
-  id: string
-  name: string
-  url: string | null
-  description: string
-  category: ToolCategory
-  lastEdited: string
-  affiliate: boolean
-}
-
-export interface ToolsResponse {
-  tools: NotionToolItem[]
-  lastUpdated: string | null
-}
-
-function getUrl(page: PageObjectResponse): string | null {
-  const urlProp = page.properties["URL"]
-  if (urlProp?.type === "url") return urlProp.url
-  return null
-}
-
-function getDescription(page: PageObjectResponse): string {
-  const descProp = page.properties["Description"]
-  if (descProp?.type === "rich_text") {
-    return descProp.rich_text.map((t) => t.plain_text).join("") || ""
-  }
-  return ""
-}
-
-function getCategory(page: PageObjectResponse): ToolCategory {
-  const catProp = page.properties["Category"]
-  if (catProp?.type === "select") {
-    const category = catProp.select?.name?.trim()
-    if (category) return category
-  }
-  return "Build"
-}
-
-function getAffiliateFlag(page: PageObjectResponse): boolean {
-  const prop = page.properties["Affiliate"]
-  if (prop?.type === "checkbox") return prop.checkbox
-  return false
-}
-
-export async function fetchTools(): Promise<ToolsResponse> {
-  const databaseId = process.env.NOTION_TOOLS_DATABASE_ID
-
-  if (!databaseId) {
-    console.warn("[notion] NOTION_TOOLS_DATABASE_ID is not set — tools feature is disabled")
-    return { tools: [], lastUpdated: null }
-  }
-
-  const dataSourceId = await resolveDataSourceId(databaseId)
-  const allPages: PageObjectResponse[] = []
-  let cursor: string | undefined = undefined
-
-  do {
-    const response = await getNotionClient().dataSources.query({
-      data_source_id: dataSourceId,
-      start_cursor: cursor,
-      sorts: [
-        { property: "Category", direction: "ascending" },
-      ],
-    })
-    allPages.push(...(response.results as PageObjectResponse[]))
-    cursor = response.has_more ? response.next_cursor ?? undefined : undefined
-  } while (cursor)
-
-  let latestEdit: string | null = null
-
-  const tools: NotionToolItem[] = allPages.map((page) => {
-    const edited = page.last_edited_time
-    if (!latestEdit || edited > latestEdit) {
-      latestEdit = edited
-    }
-
-    const name = getTitle(page)
-    const { url, affiliate } = resolveToolLink(
-      name,
-      getUrl(page),
-      getAffiliateFlag(page),
-    )
-
-    return {
-      id: page.id,
-      name,
-      url,
-      description: getDescription(page),
-      category: getCategory(page),
-      lastEdited: edited,
-      affiliate,
-    }
-  })
-
-  return { tools, lastUpdated: latestEdit }
+  imageInfo?: ImageInfo
 }
 
 // ─── Early design resources ──────────────────────────────────────────
@@ -375,6 +261,12 @@ export interface NotionEarlyDesignResource {
 
 export function isEarlyDesignConfigured(): boolean {
   return Boolean(process.env.NOTION_API_KEY && process.env.NOTION_EARLY_DESIGN_DB_ID)
+}
+
+function getUrl(page: PageObjectResponse): string | null {
+  const urlProp = page.properties["URL"]
+  if (urlProp?.type === "url") return urlProp.url
+  return null
 }
 
 function getEarlyDesignTitle(page: PageObjectResponse): string {
@@ -526,6 +418,20 @@ export async function getEarlyDesignResources(): Promise<EarlyDesignResource[]> 
 
 // ─── Post Blocks ─────────────────────────────────────────────────────
 
+/** Notion's file addresses change every hour, so the result is kept by block and only read again after an edit. */
+async function getImageInfo(block: BlockObjectResponse, src: string): Promise<ImageInfo | undefined> {
+  try {
+    return await unstable_cache(
+      () => readImageInfo(src),
+      ["notion-image-info", block.id, block.last_edited_time],
+      { tags: ["notion-writing"] }
+    )()
+  } catch (error) {
+    logNotionError(`read image ${block.id}`, error)
+    return undefined
+  }
+}
+
 async function fetchPostBlocksUncached(
   pageId: string
 ): Promise<NotionBlock[]> {
@@ -548,7 +454,7 @@ async function fetchPostBlocksUncached(
               block.image.type === "external"
                 ? block.image.external.url
                 : block.image.file.url
-            notionBlock.imageDimensions = await getImageDimensions(src)
+            notionBlock.imageInfo = await getImageInfo(block, src)
           }
           if (block.has_children) {
             notionBlock.children = await fetchPostBlocksUncached(block.id)
@@ -568,8 +474,8 @@ async function fetchPostBlocksUncached(
   return blocks
 }
 
-// The block tree includes image dimensions, so caching it also avoids
-// re-reading image headers on every render. Notion file URLs inside the
+// The block tree includes image sizes and previews, so caching it also avoids
+// looking them up on every render. Notion file URLs inside the
 // payload are signed for about an hour, which outlasts this window.
 const getCachedPostBlocks = unstable_cache(
   async (pageId: string) => fetchPostBlocksUncached(pageId),

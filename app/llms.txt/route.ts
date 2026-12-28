@@ -28,7 +28,7 @@ export async function GET() {
   if (posts.length > 0) {
     lines.push(
       "",
-      "## Writing",
+      "## Notes",
       "",
       ...posts.map((post) => {
         const published = post.date ? `: Published ${post.date.slice(0, 10)}` : ""
