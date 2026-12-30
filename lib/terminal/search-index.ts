@@ -2,7 +2,7 @@ import { portfolioData, type Entry } from "@/lib/portfolio-data"
 
 export interface SearchEntry {
   title: string
-  /** A page, an outside address, or "theme:dark" / "theme:light". */
+  /** A page, an outside address, or "theme:" and a theme to switch to. */
   href: string
   /** Shown on the right of the result. */
   kind: string
@@ -21,8 +21,14 @@ export const STATIC_ENTRIES: SearchEntry[] = [
   { title: "Early design resources", href: "/early-design", kind: "page", keywords: "reading list" },
   ...fromEntries(portfolioData.projects, "project"),
   ...fromEntries(portfolioData.sideProjects, "project"),
-  { title: "Dark theme", href: "theme:dark", kind: "setting", keywords: "mode" },
-  { title: "Light theme", href: "theme:light", kind: "setting", keywords: "mode" },
+  { title: "Dark theme", href: "theme:dark", kind: "setting", keywords: "mode switch toggle change appearance" },
+  { title: "Light theme", href: "theme:light", kind: "setting", keywords: "mode switch toggle change appearance" },
+  {
+    title: "System theme",
+    href: "theme:system",
+    kind: "setting",
+    keywords: "mode switch toggle change appearance auto automatic default computer device",
+  },
   { title: "Resume", href: "/resume.pdf", kind: "contact", keywords: "cv work experience" },
   { title: "Email me", href: `mailto:${portfolioData.email}`, kind: "contact", keywords: "mail" },
   ...portfolioData.socials.map(({ label, url }) => ({ title: label, href: url, kind: "contact", keywords: "social" })),
