@@ -50,7 +50,7 @@ export default function RootLayout({
         <a href="#main-content" data-no-markdown className="skip">
           Skip to content
         </a>
-        {/* The storage key is new so choices saved under the old one, which never expired, are ignored. */}
+        {/* Follows the computer until a theme is chosen, then keeps that choice. The storage key is new so everyone starts from the computer's theme once. */}
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

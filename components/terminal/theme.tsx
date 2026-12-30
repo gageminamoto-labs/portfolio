@@ -12,9 +12,7 @@ export function useThemeSwitch() {
   const change = useCallback(
     (theme: "light" | "dark") => {
       settle()
-      // Choosing what the computer already uses goes back to following it, so a choice never sticks for good.
-      const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-      flushSync(() => setTheme(theme === system ? "system" : theme))
+      flushSync(() => setTheme(theme))
       // next-themes updates the page in an effect. Setting it here too puts it in the same frame.
       const root = document.documentElement
       root.classList.toggle("dark", theme === "dark")
