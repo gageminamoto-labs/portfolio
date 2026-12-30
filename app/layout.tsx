@@ -50,7 +50,14 @@ export default function RootLayout({
         <a href="#main-content" data-no-markdown className="skip">
           Skip to content
         </a>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        {/* The storage key is new so choices saved under the old one, which never expired, are ignored. */}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+          storageKey="theme-choice"
+        >
           <Terminal>{children}</Terminal>
         </ThemeProvider>
         <script src="https://inflight.co/widget.js" data-org="yykr0g17" async></script>
