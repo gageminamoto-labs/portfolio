@@ -5,15 +5,20 @@ import { useCallback, useEffect } from "react"
 import { flushSync } from "react-dom"
 import { arrive, settle } from "@/lib/terminal/wipe"
 
+/** "system" follows the computer. */
+export type ThemeChoice = "light" | "dark" | "system"
+
 /** Switches theme, from the "d" key or from search. The old colors wipe away behind a dithered edge (see "Light and dark" in globals.css). */
 export function useThemeSwitch() {
   const { setTheme } = useTheme()
 
   const change = useCallback(
-    (theme: "light" | "dark") => {
+    (choice: ThemeChoice) => {
       settle()
-      flushSync(() => setTheme(theme))
+      flushSync(() => setTheme(choice))
       // next-themes updates the page in an effect. Setting it here too puts it in the same frame.
+      const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+      const theme = choice === "system" ? system : choice
       const root = document.documentElement
       root.classList.toggle("dark", theme === "dark")
       root.classList.toggle("light", theme === "light")

@@ -50,7 +50,14 @@ export default function RootLayout({
         <a href="#main-content" data-no-markdown className="skip">
           Skip to content
         </a>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        {/* Follows the computer until a theme is chosen, then keeps that choice. The storage key is new so everyone starts from the computer's theme once. */}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+          storageKey="theme-choice"
+        >
           <Terminal>{children}</Terminal>
         </ThemeProvider>
         <script src="https://inflight.co/widget.js" data-org="yykr0g17" async></script>

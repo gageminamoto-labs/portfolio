@@ -17,6 +17,7 @@ import { findEntries, STATIC_ENTRIES, type SearchEntry } from "@/lib/terminal/se
 import { expectQuietPage } from "@/lib/terminal/navigation"
 import { arrive, pauseWipes } from "@/lib/terminal/wipe"
 import { Leader } from "./row"
+import type { ThemeChoice } from "./theme"
 
 export interface SearchHandle {
   open: () => void
@@ -25,7 +26,7 @@ export interface SearchHandle {
 
 interface SearchProps {
   ref: Ref<SearchHandle>
-  onTheme: (theme: "light" | "dark") => void
+  onTheme: (theme: ThemeChoice) => void
 }
 
 const DURATION = 620
@@ -243,8 +244,8 @@ export function Search({ ref, onTheme }: SearchProps) {
   function pick(entry: SearchEntry | undefined) {
     if (!entry) return
     const { href } = entry
-    if (href === "theme:dark" || href === "theme:light") {
-      onTheme(href === "theme:dark" ? "dark" : "light")
+    if (href === "theme:dark" || href === "theme:light" || href === "theme:system") {
+      onTheme(href.slice("theme:".length) as ThemeChoice)
       close()
     } else if (href === pathname) {
       close()
