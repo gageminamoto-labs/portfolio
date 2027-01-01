@@ -703,7 +703,7 @@ article :is(pre, .table-scroll, summary):focus-visible {
     column-gap: 1ch;
   }
   .stacked > .name {
-    text-wrap: balance;
+    text-wrap: pretty;
   }
   .stacked .tag {
     margin: 0;
@@ -725,8 +725,8 @@ article :is(pre, .table-scroll, summary):focus-visible {
     background: none;
     color: var(--mute);
   }
-  /* The whole line can be tapped, not only the name. */
-  .row a::after {
+  /* The whole line can be tapped, not only the name. After the text, this would stop Chrome's pretty wrapping. */
+  .row a::before {
     content: "";
     position: absolute;
     inset: 0;
