@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { cache } from "react"
 import { Page } from "@/components/terminal/page"
-import { Leader, Rows, Section, roomFor } from "@/components/terminal/row"
+import { Leader, Rows, Section } from "@/components/terminal/row"
 import { Blocks } from "@/components/writing/blocks"
 import { JsonLd, articleJsonLd } from "@/lib/json-ld"
 import { fetchPostBlocks, isWritingConfigured, resolveWritingPostBySlug } from "@/lib/notion"
@@ -55,7 +55,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       <JsonLd data={articleJsonLd(post)} />
       <Page path={[{ label: "NOTES", href: "/writing" }]}>
         <article>
-          <header className="row" style={post.date ? roomFor(formatFullDate(post.date)) : undefined}>
+          <header className="row stacked">
             <h1 className="name">{post.title}</h1>{" "}
             {post.date && (
               <Leader>
@@ -67,7 +67,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         </article>
         {nextPosts.length > 0 && (
           <Section title="KEEP READING">
-            <Rows entries={toEntries(nextPosts)} />
+            <Rows stacked entries={toEntries(nextPosts)} />
           </Section>
         )}
       </Page>

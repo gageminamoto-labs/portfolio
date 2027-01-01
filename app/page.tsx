@@ -25,11 +25,11 @@ export default async function HomePage() {
         }
       >
         <Section title="PROJECTS">
-          <Rows described entries={portfolioData.projects} />
+          <Rows stacked entries={portfolioData.projects} />
         </Section>
         {posts.length > 0 && (
           <Section title="NOTES">
-            <Rows entries={toEntries(posts.slice(0, 5))} />
+            <Rows stacked entries={toEntries(posts.slice(0, 5))} />
           </Section>
         )}
       </Page>

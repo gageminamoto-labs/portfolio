@@ -696,25 +696,28 @@ article :is(pre, .table-scroll, summary):focus-visible {
     background: var(--bg);
     pointer-events: none;
   }
-  /* Descriptions always go under the name, so every line in the list has the same shape. Years move up beside it. */
-  .row.described {
+  /* In most lists the detail always goes under the name, so every line has the same shape. Years move up beside it. */
+  .row.stacked {
     display: flex;
     flex-wrap: wrap;
     column-gap: 1ch;
   }
-  .described .tag {
+  .stacked > .name {
+    text-wrap: balance;
+  }
+  .stacked .tag {
     margin: 0;
   }
-  .described .leader::before,
-  .described .leader i {
+  .stacked .leader::before,
+  .stacked .leader i {
     display: none;
   }
-  .described .years {
+  .stacked .years {
     order: 1;
     width: auto;
     margin-left: auto;
   }
-  .described .leader > :last-child {
+  .stacked .leader > :last-child {
     position: static;
     order: 2;
     width: 100%;

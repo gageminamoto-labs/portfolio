@@ -22,15 +22,15 @@ export function Leader({ children }: { children: ReactNode }) {
 
 interface RowsProps {
   entries: Entry[]
-  /** For details that are descriptions, not dates or other short facts. Phones put them on their own line. */
-  described?: boolean
+  /** Phones put the detail on its own line under the name, without dots. */
+  stacked?: boolean
 }
 
-export function Rows({ entries, described = false }: RowsProps) {
+export function Rows({ entries, stacked = false }: RowsProps) {
   return (
     <ul>
       {entries.map(({ name, url, detail, tag, years }) => (
-        <li key={`${name}-${url ?? detail}`} className={described ? "row described" : "row"} style={roomFor(detail)}>
+        <li key={`${name}-${url ?? detail}`} className={stacked ? "row stacked" : "row"} style={roomFor(detail)}>
           {/* The spaces aren't drawn. They keep the words apart in the Markdown version. */}
           {years && <span className="years">{years}</span>}{" "}
           <span className="name">{url ? <Link href={url}>{name}</Link> : name}</span>

@@ -31,16 +31,16 @@ export default function AboutPage() {
         </p>
       </div>
       <Section title="WORK">
-        <Rows described entries={work} />
+        <Rows stacked entries={work} />
       </Section>
       <Section title="SIDE PROJECTS">
-        <Rows described entries={sideProjects} />
+        <Rows stacked entries={sideProjects} />
       </Section>
       <Section title="SPEAKING">
         <Rows entries={speaking} />
       </Section>
       <Section title="FREE TIME">
-        <Rows described entries={freeTime} />
+        <Rows stacked entries={freeTime} />
       </Section>
     </Page>
   )
