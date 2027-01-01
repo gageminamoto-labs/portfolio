@@ -25,7 +25,7 @@ export default async function HomePage() {
         }
       >
         <Section title="PROJECTS">
-          <Rows entries={portfolioData.projects} />
+          <Rows described entries={portfolioData.projects} />
         </Section>
         {posts.length > 0 && (
           <Section title="NOTES">

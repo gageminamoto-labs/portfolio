@@ -140,13 +140,15 @@ function drawTextDots(dots: Uint32Array, columns: number, rows: number, main: HT
     const leader = element.dataset.leader !== undefined
     range.selectNodeContents(leader ? element : node)
     const rects = leader ? [element.getBoundingClientRect()] : [...range.getClientRects()]
+    // On phones the dots run on underneath the detail, which hides the rest of them.
+    const end = (leader && element.nextElementSibling?.getBoundingClientRect().left) || Infinity
     if (!rects.length || !rects[0].width) continue
     if (rects[0].top > rows * CELL) break
     const ink = parseColor(getComputedStyle(element).color)
     for (const rect of rects) {
       const middle = Math.round((rect.top + rect.height / 2) / CELL)
       const left = Math.max(0, Math.round(rect.left / CELL))
-      const right = Math.min(columns, Math.round(rect.right / CELL))
+      const right = Math.min(columns, Math.round(Math.min(rect.right, end) / CELL))
       for (let x = left; x < right; x++) {
         if (leader) {
           if ((x - left) % 4 === 1 && middle + 1 < rows) dots[(middle + 1) * columns + x] = ink
