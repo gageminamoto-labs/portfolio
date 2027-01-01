@@ -1,8 +1,11 @@
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import type { Entry } from "@/lib/portfolio-data"
 import { Link } from "./link"
 
 const DOTS = ".".repeat(70)
+
+/** Tells a narrow screen how much room the detail needs at the end of the title's last line. */
+export const roomFor = (detail: string) => ({ "--detail": [...detail].length }) as CSSProperties
 
 /** The dots and the detail on the right of every line. */
 export function Leader({ children }: { children: ReactNode }) {
@@ -17,14 +20,20 @@ export function Leader({ children }: { children: ReactNode }) {
   )
 }
 
-export function Rows({ entries }: { entries: Entry[] }) {
+interface RowsProps {
+  entries: Entry[]
+  /** Phones put the detail on its own line under the name, without dots. */
+  stacked?: boolean
+}
+
+export function Rows({ entries, stacked = false }: RowsProps) {
   return (
     <ul>
       {entries.map(({ name, url, detail, tag, years }) => (
-        <li key={`${name}-${url ?? detail}`} className="row">
+        <li key={`${name}-${url ?? detail}`} className={stacked ? "row stacked" : "row"} style={roomFor(detail)}>
           {/* The spaces aren't drawn. They keep the words apart in the Markdown version. */}
           {years && <span className="years">{years}</span>}{" "}
-          {url ? <Link href={url}>{name}</Link> : <span>{name}</span>}
+          <span className="name">{url ? <Link href={url}>{name}</Link> : name}</span>
           {" "}
           {tag && <span className="tag">[{tag}]</span>}
           <Leader>{detail}</Leader>

@@ -55,8 +55,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       <JsonLd data={articleJsonLd(post)} />
       <Page path={[{ label: "NOTES", href: "/writing" }]}>
         <article>
-          <header className="row">
-            <h1>{post.title}</h1>
+          <header className="row stacked">
+            <h1 className="name">{post.title}</h1>{" "}
             {post.date && (
               <Leader>
                 <time dateTime={post.date}>{formatFullDate(post.date)}</time>
@@ -67,7 +67,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         </article>
         {nextPosts.length > 0 && (
           <Section title="KEEP READING">
-            <Rows entries={toEntries(nextPosts)} />
+            <Rows stacked entries={toEntries(nextPosts)} />
           </Section>
         )}
       </Page>

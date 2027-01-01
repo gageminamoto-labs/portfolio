@@ -60,7 +60,7 @@ body {
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   justify-items: center;
-  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   background: var(--bg);
   color: var(--ink);
@@ -251,9 +251,13 @@ kbd {
   white-space: pre;
 }
 /* A long title wraps. Everything else on the line keeps its width. */
-.row > :is(a, h1, .hit, span:not([class])) {
+.row > .name {
   min-width: 0;
   white-space: pre-wrap;
+}
+/* The highlight fills the height of the line. */
+.name > * {
+  display: block;
 }
 .tag,
 .leader > :last-child {
@@ -625,59 +629,112 @@ article :is(pre, .table-scroll, summary):focus-visible {
   }
 }
 
+/* No keyboard, so no key hints. */
+@media (max-width: 640px), (hover: none) {
+  kbd {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   :root {
     --line: 28px;
     --row: 28px;
-    --top: 64px;
+    --top: 48px;
   }
   body {
     font-size: 16px;
   }
   main {
-    gap: 64px;
+    gap: 52px;
   }
   h2 {
     margin-bottom: 14px;
   }
-  /* The dots drop to a second line with the detail when the title needs the room. */
+  /* A whole number of characters, so the dots end cleanly against the detail. */
+  main,
+  .search > div {
+    max-width: round(down, 100% - 48px, 1ch);
+  }
+  /*
+   * Like a table of contents: a long title wraps, and the dots finish its last line. An empty box keeps room there for
+   * the detail, or moves to a new line when there isn't any. The detail covers the dots it doesn't need. The space on the
+   * left is for the cursor in search.
+   */
   .row {
-    flex-wrap: wrap;
-    column-gap: 1ch;
-    padding: 8px 0;
+    display: block;
+    margin-left: -3ch;
+    padding: 8px 0 8px 3ch;
+    overflow: clip;
     white-space: normal;
   }
-  .row > * {
-    max-width: 100%;
+  .row > .name {
+    white-space: normal;
   }
-  .leader {
-    display: flex;
-    flex: 1 0 auto;
+  .name > * {
+    display: inline;
+  }
+  .leader::before {
+    content: "";
+    display: inline-block;
+    width: calc((var(--detail, 0) + 3) * 1ch);
   }
   .leader i {
-    flex: 1 1 auto;
-    width: 0;
-    min-width: 3ch;
-    margin: 0 1ch 0 0;
+    position: absolute;
+    height: auto;
+    margin: 0 0 0 calc((var(--detail, 0) + 3) * -1ch);
+    overflow: visible;
+    white-space: nowrap;
+    direction: ltr;
+    pointer-events: none;
   }
   .leader > :last-child {
-    flex: 0 1 auto;
-    text-align: right;
+    position: absolute;
+    right: 0;
+    bottom: 8px;
+    padding-left: 1ch;
+    background: var(--bg);
+    pointer-events: none;
   }
-  .years {
+  /* In most lists the detail always goes under the name, so every line has the same shape. Years move up beside it. */
+  .row.stacked {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1ch;
+  }
+  .stacked > .name {
+    text-wrap: pretty;
+  }
+  .stacked .tag {
+    margin: 0;
+  }
+  .stacked .leader::before,
+  .stacked .leader i {
+    display: none;
+  }
+  .stacked .years {
+    order: 1;
+    width: auto;
+    margin-left: auto;
+  }
+  .stacked .leader > :last-child {
+    position: static;
+    order: 2;
     width: 100%;
+    padding: 0;
+    background: none;
+    color: var(--mute);
   }
-  .tag {
-    margin-left: 0;
+  /* The whole line can be tapped, not only the name. After the text, this would stop Chrome's pretty wrapping. */
+  .row a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
   }
   .note {
     margin-bottom: 14px;
     padding: 0;
     line-height: 26px;
-  }
-  /* No keyboard, so no key hints. Taps get more room instead. */
-  kbd {
-    display: none;
   }
   /* The name and the links don't fit on one line. */
   .top {
@@ -693,9 +750,21 @@ article :is(pre, .table-scroll, summary):focus-visible {
   .actions :is(a, button) {
     padding: 8px 0;
   }
+  /* Room for a thumb around the name, without moving anything. */
+  .top :is(h1, .path) a {
+    position: relative;
+  }
+  .top :is(h1, .path) a::after {
+    content: "";
+    position: absolute;
+    inset: -16px 0 -4px;
+  }
   .search-line button {
     margin: -8px 0;
     padding: 8px 0;
+  }
+  .links {
+    column-gap: 3ch;
   }
   .prompt,
   .links a {
@@ -705,7 +774,7 @@ article :is(pre, .table-scroll, summary):focus-visible {
     width: calc(100% - 12ch);
   }
   .search-results [aria-selected="true"]::before {
-    left: -1.5ch;
+    left: 1.5ch;
   }
   article {
     gap: 28px;

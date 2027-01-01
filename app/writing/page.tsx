@@ -22,7 +22,7 @@ export default async function WritingPage() {
     <Page path={[{ label: "NOTES" }]}>
       {[...years].map(([year, group]) => (
         <Section key={year} title={year}>
-          <Rows entries={toEntries(group)} />
+          <Rows stacked entries={toEntries(group)} />
         </Section>
       ))}
       {posts.length === 0 && (
@@ -33,6 +33,7 @@ export default async function WritingPage() {
       )}
       <Section title="RESOURCES">
         <Rows
+          stacked
           entries={[
             { name: "Early design resources", url: PUBLIC_PAGES.earlyDesign.path, detail: `${resources.length} links` },
           ]}

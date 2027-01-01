@@ -16,7 +16,7 @@ import { flushSync } from "react-dom"
 import { findEntries, STATIC_ENTRIES, type SearchEntry } from "@/lib/terminal/search-index"
 import { expectQuietPage } from "@/lib/terminal/navigation"
 import { arrive, pauseWipes } from "@/lib/terminal/wipe"
-import { Leader } from "./row"
+import { Leader, roomFor } from "./row"
 import type { ThemeChoice } from "./theme"
 
 export interface SearchHandle {
@@ -343,10 +343,13 @@ export function Search({ ref, onTheme }: SearchProps) {
               role="option"
               aria-selected={index === selected}
               className="row"
+              style={roomFor(entry.kind)}
               onPointerMove={() => setSelected(index)}
               onClick={() => pick(entry)}
             >
-              <span className="hit">{entry.title}</span>
+              <span className="name">
+                <span className="hit">{entry.title}</span>
+              </span>{" "}
               <Leader>{entry.kind}</Leader>
             </div>
           ))}
