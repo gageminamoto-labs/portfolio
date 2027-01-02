@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Page } from "@/components/terminal/page"
 import { Section } from "@/components/terminal/row"
 import { HeatMap, MonthChart, Receipt } from "@/components/terminal/shipped"
+import { Views } from "@/components/terminal/views"
 import { shippedTotal } from "@/lib/shipped-2026"
 import { PUBLIC_PAGES, pageMetadata } from "@/lib/site"
 
@@ -18,18 +19,20 @@ export default function ShippedPage() {
       <p>
         {shippedTotal.toLocaleString("en-US")} merged pull requests in 2026.
       </p>
-      {/* The Markdown version can't draw tables. The receipt below has the same projects and totals. */}
-      <div data-no-markdown>
-        <Section title="WHAT I SHIPPED">
-          <HeatMap />
+      <Views label="2026 in three views" names={["What I shipped", "Who I built for", "Receipt"]}>
+        {/* The Markdown version can't draw tables. The receipt has the same projects and totals. */}
+        <div data-no-markdown>
+          <Section title="WHAT I SHIPPED">
+            <HeatMap />
+          </Section>
+        </div>
+        <Section title="WHO I BUILT FOR">
+          <MonthChart />
         </Section>
-      </div>
-      <Section title="WHO I BUILT FOR">
-        <MonthChart />
-      </Section>
-      <Section title="RECEIPT">
-        <Receipt />
-      </Section>
+        <Section title="RECEIPT">
+          <Receipt />
+        </Section>
+      </Views>
     </Page>
   )
 }

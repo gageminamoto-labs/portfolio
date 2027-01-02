@@ -582,6 +582,29 @@ article :is(pre, .table-scroll, summary):focus-visible {
   }
 }
 
+/* One view at a time. The controls stay beside the heading, so they never move between clicks. */
+.views {
+  position: relative;
+}
+.views-controls {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  display: flex;
+}
+.views-controls button {
+  padding: 0 1ch;
+}
+.views-controls button:last-of-type {
+  margin-right: -1ch;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view.moved {
+    animation: uncover 0.5s cubic-bezier(0.45, 0, 0.55, 1);
+  }
+}
+
 /* Shipped in 2026 */
 [data-shade] {
   background: var(--ink);
@@ -907,6 +930,19 @@ article :is(pre, .table-scroll, summary):focus-visible {
   }
   .search-line input {
     width: calc(100% - 6ch);
+  }
+  /* Room for a thumb, without moving anything. */
+  .views-controls {
+    top: -10px;
+  }
+  .views-controls > * {
+    padding-block: 10px;
+  }
+  .views-controls button {
+    padding-inline: 2ch;
+  }
+  .views-controls button:last-of-type {
+    margin-right: -2ch;
   }
   /* The name and the total go above the months. */
   .heat tbody {
