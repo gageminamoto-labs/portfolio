@@ -19,6 +19,7 @@ export const PAGES: SearchEntry[] = [
   { title: "Notes", href: "/writing", kind: "page", keywords: "writing blog posts" },
   { title: "Info", href: "/about", kind: "page", keywords: "about bio work speaking" },
   { title: "Early design resources", href: "/early-design", kind: "page", keywords: "reading list" },
+  { title: "Shipped in 2026", href: "/2026", kind: "page", keywords: "year review recap receipt pull requests" },
 ]
 
 /** What search knows straight away. Notes come from /api/search. */
