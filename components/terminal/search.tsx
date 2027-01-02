@@ -13,14 +13,14 @@ import {
   type Ref,
 } from "react"
 import { flushSync } from "react-dom"
-import { findEntries, STATIC_ENTRIES, type SearchEntry } from "@/lib/terminal/search-index"
+import { findEntries, PAGES, STATIC_ENTRIES, type SearchEntry } from "@/lib/terminal/search-index"
 import { expectQuietPage } from "@/lib/terminal/navigation"
 import { arrive, pauseWipes } from "@/lib/terminal/wipe"
-import { Leader, roomFor } from "./row"
 import type { ThemeChoice } from "./theme"
 
 export interface SearchHandle {
-  open: () => void
+  /** Set typing to false to leave the field alone, so phones show the list and not the keyboard. */
+  open: (options?: { typing?: boolean }) => void
   isOpen: () => boolean
 }
 
@@ -32,15 +32,16 @@ interface SearchProps {
 const DURATION = 620
 /** Up to here the cursor climbs and erases the page a line at a time. */
 const ERASED = 0.55
-/** From here "search" is typed out. In between, only the cursor is on screen. */
+/** From here the prompt appears and the list prints below it, a line at a time. In between, only the cursor is on screen. */
 const TYPING = 0.7
-const WORD = "search"
+/** The usual sign for search in a terminal, and the key that opens this. */
+const PROMPT = "/"
 
 const prefersStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 const getMain = () => document.querySelector<HTMLElement>("main")
 
 /**
- * Progress runs from 0 (the page) to 1 (a blank screen with a prompt) and back, so Esc can turn it around at any point.
+ * Progress runs from 0 (the page) to 1 (a prompt with a list of pages) and back, so Esc can turn it around at any point.
  */
 export function Search({ ref, onTheme }: SearchProps) {
   const router = useRouter()
@@ -54,6 +55,7 @@ export function Search({ ref, onTheme }: SearchProps) {
   const input = useRef<HTMLInputElement>(null)
   const cursor = useRef<HTMLSpanElement>(null)
   const word = useRef<HTMLSpanElement>(null)
+  const list = useRef<HTMLDivElement>(null)
   const exit = useRef<HTMLButtonElement>(null)
 
   const progress = useRef(0)
@@ -65,7 +67,8 @@ export function Search({ ref, onTheme }: SearchProps) {
   const leaving = useRef(false)
   const fetched = useRef(false)
 
-  const hits = useMemo(() => findEntries(entries, query), [entries, query])
+  const trimmed = query.trim()
+  const hits = useMemo(() => (trimmed ? findEntries(entries, trimmed) : PAGES), [entries, trimmed])
 
   const measure = useCallback(() => {
     const main = getMain()
@@ -83,7 +86,7 @@ export function Search({ ref, onTheme }: SearchProps) {
   const placeCursor = useCallback(() => {
     const field = input.current
     if (!field || !cursor.current) return
-    const characters = field.value ? WORD.length + 1 + (field.selectionStart ?? field.value.length) : WORD.length
+    const characters = PROMPT.length + (field.selectionStart ?? field.value.length)
     cursor.current.style.transform = `translateX(${characters}ch)`
   }, [])
 
@@ -97,7 +100,13 @@ export function Search({ ref, onTheme }: SearchProps) {
       main.style.visibility = value >= ERASED ? "hidden" : ""
       main.style.clipPath = value && value < ERASED ? `inset(0 -4ch ${Math.max(0, mainBottom - edge)}px -4ch)` : ""
     }
-    const typed = Math.floor((Math.max(0, value - TYPING) / (1 - TYPING)) * WORD.length + 0.001)
+    const printed = Math.max(0, value - TYPING) / (1 - TYPING)
+    const typed = Math.ceil(printed * PROMPT.length)
+    const rows = [...(list.current?.children ?? [])] as HTMLElement[]
+    const shown = Math.floor(printed * rows.length + 0.001)
+    rows.forEach((row, index) => {
+      row.style.visibility = index < shown ? "" : "hidden"
+    })
     if (word.current) word.current.style.width = `${typed}ch`
     if (cursor.current) {
       cursor.current.style.transform = `translate(${typed}ch, ${value < ERASED ? Math.max(0, edge - top) : 0}px)`
@@ -110,7 +119,6 @@ export function Search({ ref, onTheme }: SearchProps) {
       if (main) main.inert = false
       setOpen(false)
       setQuery("")
-      setSelected(0)
       if (returnTo.current?.isConnected) returnTo.current.focus({ preventScroll: true })
       returnTo.current = null
       pauseWipes(false)
@@ -168,9 +176,10 @@ export function Search({ ref, onTheme }: SearchProps) {
     ref,
     () => ({
       isOpen: () => target.current === 1 || progress.current > 0,
-      open: () => {
+      open: ({ typing = true } = {}) => {
         if (target.current) return
         void loadEntries()
+        for (const { href } of PAGES) router.prefetch(href)
         pauseWipes(true)
         if (!progress.current) {
           measure()
@@ -178,16 +187,21 @@ export function Search({ ref, onTheme }: SearchProps) {
           returnTo.current = focused instanceof HTMLElement && focused.closest("main") ? focused : null
         }
         // The field can't take focus until this has reached the page.
-        flushSync(() => setOpen(true))
+        flushSync(() => {
+          setOpen(true)
+          // Start on a page that isn't this one, so Enter always goes somewhere.
+          if (!progress.current) setSelected(PAGES.findIndex(({ href }) => href !== pathname))
+        })
         document.documentElement.classList.add("searching")
         const main = getMain()
         if (main) main.inert = true
         // Phones only raise the keyboard if the field is focused within the tap itself.
-        input.current?.focus({ preventScroll: true })
+        const focus = typing ? input.current : dialog.current
+        focus?.focus({ preventScroll: true })
         go(1)
       },
     }),
-    [go, loadEntries, measure]
+    [go, loadEntries, measure, pathname, router]
   )
 
   // A result was opened, or Back was pressed: the new page is in place, so reveal it.
@@ -273,15 +287,14 @@ export function Search({ ref, onTheme }: SearchProps) {
     }
   }
 
-  const trimmed = query.trim()
-
   return (
     <div
       ref={dialog}
       className="search"
       role="dialog"
       aria-modal="true"
-      aria-label="Search"
+      aria-label="Menu"
+      tabIndex={-1}
       inert={!open}
       data-no-markdown
       onClick={(event) => {
@@ -291,7 +304,7 @@ export function Search({ ref, onTheme }: SearchProps) {
       <div>
         <div className="search-line" onClick={() => input.current?.focus()}>
           <span ref={word} className="search-word" aria-hidden="true">
-            {WORD}
+            {PROMPT}
           </span>
           <input
             ref={input}
@@ -332,27 +345,36 @@ export function Search({ ref, onTheme }: SearchProps) {
               input.current?.focus()
             }}
           >
-            <kbd aria-hidden="true">[esc] </kbd>exit<span className="sr-only"> search</span>
+            <kbd aria-hidden="true">[esc] </kbd>exit<span className="sr-only"> menu</span>
           </button>
         </div>
-        <div className="search-results" id="search-results" role="listbox" aria-label="Results">
-          {hits.map((entry, index) => (
-            <div
-              key={`${entry.kind}-${entry.title}-${entry.href}`}
-              id={`search-result-${index}`}
-              role="option"
-              aria-selected={index === selected}
-              className="row"
-              style={roomFor(entry.kind)}
-              onPointerMove={() => setSelected(index)}
-              onClick={() => pick(entry)}
-            >
-              <span className="name">
-                <span className="hit">{entry.title}</span>
-              </span>{" "}
-              <Leader>{entry.kind}</Leader>
-            </div>
-          ))}
+        <div ref={list} className="search-results" id="search-results" role="listbox" aria-label={trimmed ? "Results" : "Pages"}>
+          {hits.map((entry, index) => {
+            const here = !trimmed && entry.href === pathname
+            return (
+              <a
+                key={`${entry.kind}-${entry.title}-${entry.href}`}
+                id={`search-result-${index}`}
+                role="option"
+                aria-selected={index === selected}
+                aria-current={here ? "page" : undefined}
+                // A real address, so it can also be opened in a new tab. The arrow keys move through the list, not Tab.
+                href={entry.href.startsWith("theme:") ? undefined : entry.href}
+                tabIndex={-1}
+                className="row"
+                onPointerMove={() => setSelected(index)}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                  event.preventDefault()
+                  pick(entry)
+                }}
+              >
+                <span className="name">
+                  <span className="hit">{entry.title}</span>
+                </span>
+              </a>
+            )
+          })}
         </div>
         {trimmed && !hits.length && <p className="search-empty">Nothing for &quot;{trimmed}&quot;.</p>}
         <p className="sr-only" role="status">

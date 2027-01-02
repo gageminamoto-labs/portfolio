@@ -4,7 +4,7 @@ export interface SearchEntry {
   title: string
   /** A page, an outside address, or "theme:" and a theme to switch to. */
   href: string
-  /** Shown on the right of the result. */
+  /** What it is, e.g. "project". Searching for this finds it too. */
   kind: string
   /** Extra words that should find it. */
   keywords?: string
@@ -13,12 +13,17 @@ export interface SearchEntry {
 const fromEntries = (entries: Entry[], kind: string): SearchEntry[] =>
   entries.flatMap(({ name, url, detail }) => (url ? [{ title: name, href: url, kind, keywords: detail }] : []))
 
+/** The site's own pages, listed by the menu before anything is typed. */
+export const PAGES: SearchEntry[] = [
+  { title: "Home", href: "/", kind: "page" },
+  { title: "Notes", href: "/writing", kind: "page", keywords: "writing blog posts" },
+  { title: "Info", href: "/about", kind: "page", keywords: "about bio work speaking" },
+  { title: "Early design resources", href: "/early-design", kind: "page", keywords: "reading list" },
+]
+
 /** What search knows straight away. Notes come from /api/search. */
 export const STATIC_ENTRIES: SearchEntry[] = [
-  { title: "Home", href: "/", kind: "page" },
-  { title: "Info", href: "/about", kind: "page", keywords: "about bio work speaking" },
-  { title: "Notes", href: "/writing", kind: "page", keywords: "writing blog posts" },
-  { title: "Early design resources", href: "/early-design", kind: "page", keywords: "reading list" },
+  ...PAGES,
   ...fromEntries(portfolioData.projects, "project"),
   ...fromEntries(portfolioData.sideProjects, "project"),
   { title: "Dark theme", href: "theme:dark", kind: "setting", keywords: "mode switch toggle change appearance" },
