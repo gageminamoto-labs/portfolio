@@ -33,7 +33,7 @@ export default async function EarlyDesignPage() {
         <Section title="START HERE">
           {start.map((resource) => (
             <div key={resource.title}>
-              <Rows entries={[toEntry(resource)]} />
+              <Rows stacked entries={[toEntry(resource)]} />
               <p className="note">{resource.note}</p>
             </div>
           ))}
@@ -41,7 +41,7 @@ export default async function EarlyDesignPage() {
       )}
       {more.length > 0 && (
         <Section title="KEEP GOING">
-          <Rows entries={more.map(toEntry)} />
+          <Rows stacked entries={more.map(toEntry)} />
         </Section>
       )}
     </Page>
