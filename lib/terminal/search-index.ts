@@ -21,7 +21,7 @@ export const PAGES: SearchEntry[] = [
   { title: "Early design resources", href: "/early-design", kind: "page", keywords: "reading list" },
 ]
 
-/** What search knows straight away. Articles and reading come from /api/search. */
+/** What search knows straight away. Notes come from /api/search. */
 export const STATIC_ENTRIES: SearchEntry[] = [
   ...PAGES,
   ...fromEntries(portfolioData.projects, "project"),

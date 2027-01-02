@@ -219,6 +219,7 @@ kbd {
 }
 .links {
   display: flex;
+  column-gap: 2ch;
 }
 .prompt {
   justify-self: start;
@@ -777,9 +778,6 @@ article :is(pre, .table-scroll, summary):focus-visible {
   .search-line button {
     margin: -8px 0;
     padding: 8px 0;
-  }
-  .links {
-    column-gap: 3ch;
   }
   .prompt,
   .links a {

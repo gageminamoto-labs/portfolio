@@ -1,15 +1,11 @@
-import { getEarlyDesignResources } from "@/lib/notion"
 import { listPublishedPosts } from "@/lib/public-routes"
 import type { SearchEntry } from "@/lib/terminal/search-index"
 
 export const revalidate = 600
 
-/** The parts of the search index that live in Notion. */
+/** The notes, which live in Notion. Links on the early design page are left out: they make little sense away from it. */
 export async function GET() {
-  const [posts, resources] = await Promise.all([listPublishedPosts(), getEarlyDesignResources()])
-  const entries: SearchEntry[] = [
-    ...posts.map(({ title, slug }) => ({ title, href: `/writing/${slug}`, kind: "note" })),
-    ...resources.flatMap(({ title, url }) => (url ? [{ title, href: url, kind: "reading" }] : [])),
-  ]
+  const posts = await listPublishedPosts()
+  const entries: SearchEntry[] = posts.map(({ title, slug }) => ({ title, href: `/writing/${slug}`, kind: "note" }))
   return Response.json({ entries })
 }
