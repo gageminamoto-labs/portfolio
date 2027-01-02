@@ -13,12 +13,17 @@ export interface SearchEntry {
 const fromEntries = (entries: Entry[], kind: string): SearchEntry[] =>
   entries.flatMap(({ name, url, detail }) => (url ? [{ title: name, href: url, kind, keywords: detail }] : []))
 
+/** The site's own pages, listed by the menu before anything is typed. "about" says what is there. */
+export const PAGES: (SearchEntry & { about: string })[] = [
+  { title: "Home", href: "/", kind: "page", about: "projects" },
+  { title: "Notes", href: "/writing", kind: "page", about: "writing", keywords: "writing blog posts" },
+  { title: "Info", href: "/about", kind: "page", about: "work & talks", keywords: "about bio work speaking" },
+  { title: "Early design resources", href: "/early-design", kind: "page", about: "reading", keywords: "reading list" },
+]
+
 /** What search knows straight away. Articles and reading come from /api/search. */
 export const STATIC_ENTRIES: SearchEntry[] = [
-  { title: "Home", href: "/", kind: "page" },
-  { title: "Info", href: "/about", kind: "page", keywords: "about bio work speaking" },
-  { title: "Notes", href: "/writing", kind: "page", keywords: "writing blog posts" },
-  { title: "Early design resources", href: "/early-design", kind: "page", keywords: "reading list" },
+  ...PAGES,
   ...fromEntries(portfolioData.projects, "project"),
   ...fromEntries(portfolioData.sideProjects, "project"),
   { title: "Dark theme", href: "theme:dark", kind: "setting", keywords: "mode switch toggle change appearance" },

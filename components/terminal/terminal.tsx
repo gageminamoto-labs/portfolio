@@ -16,16 +16,18 @@ import { PhotoZoom } from "./photo-zoom"
 import { Search, type SearchHandle } from "./search"
 import { ThemeColor, useThemeSwitch } from "./theme"
 
-const TerminalContext = createContext<{ openSearch: () => void } | null>(null)
+const TerminalContext = createContext<{ openMenu: () => void } | null>(null)
 
-/** Search, photo zoom, keyboard shortcuts and the page wipe, shared by every page. */
+/** The menu and its search, photo zoom, keyboard shortcuts and the page wipe, shared by every page. */
 export function Terminal({ children }: { children: ReactNode }) {
   const search = useRef<SearchHandle>(null)
   const [zoomed, setZoomed] = useState(false)
   const { change, flip } = useThemeSwitch()
 
   const openSearch = useCallback(() => search.current?.open(), [])
-  const value = useMemo(() => ({ openSearch }), [openSearch])
+  // Without a mouse, the list comes first and the keyboard stays down until the field is tapped.
+  const openMenu = useCallback(() => search.current?.open({ typing: matchMedia("(hover: hover)").matches }), [])
+  const value = useMemo(() => ({ openMenu }), [openMenu])
 
   useEffect(() => watchPhotos(), [])
 
@@ -86,11 +88,21 @@ export function Terminal({ children }: { children: ReactNode }) {
   )
 }
 
-export function SearchButton() {
+export function MenuButton() {
   const terminal = useContext(TerminalContext)
   return (
-    <button type="button" onClick={terminal?.openSearch} data-no-markdown>
-      <kbd aria-hidden="true">[/] </kbd>search
+    <button
+      type="button"
+      className="menu"
+      aria-haspopup="dialog"
+      onClick={(event) => {
+        // Safari doesn't focus a clicked button, and closing the menu returns to whatever had focus.
+        event.currentTarget.focus({ preventScroll: true })
+        terminal?.openMenu()
+      }}
+      data-no-markdown
+    >
+      <kbd aria-hidden="true">[/] </kbd>menu
     </button>
   )
 }

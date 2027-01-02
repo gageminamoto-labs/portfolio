@@ -151,7 +151,7 @@ button:active {
   color: var(--bg);
 }
 :is(a, button).prompt,
-:is(.actions, .search-line, .zoom) button {
+:is(.menu, .search-line button, .zoom button) {
   transition: opacity 0.15s ease-out;
 }
 @media (hover: hover) {
@@ -208,10 +208,8 @@ kbd {
   display: inline;
   white-space: nowrap;
 }
-.actions {
-  display: flex;
+.menu {
   flex: none;
-  gap: 2ch;
   white-space: pre;
 }
 .end,
@@ -475,7 +473,7 @@ article :is(pre, .table-scroll, summary):focus-visible {
   transition: none;
 }
 
-/* Search */
+/* Menu and search */
 .search {
   position: fixed;
   inset: 0;
@@ -484,6 +482,7 @@ article :is(pre, .table-scroll, summary):focus-visible {
   align-items: start;
   justify-content: center;
   overflow: auto;
+  outline: 0;
 }
 .searching .search {
   display: flex;
@@ -510,9 +509,9 @@ article :is(pre, .table-scroll, summary):focus-visible {
 }
 .search-line input {
   position: absolute;
-  left: 7ch;
+  left: 6ch;
   top: 0;
-  width: calc(100% - 19ch);
+  width: calc(100% - 18ch);
   height: var(--line);
   padding: 0;
   border: 0;
@@ -524,6 +523,10 @@ article :is(pre, .table-scroll, summary):focus-visible {
   caret-color: transparent;
   appearance: none;
 }
+.search-line input::placeholder {
+  color: var(--mute);
+  opacity: 1;
+}
 .search-line button {
   position: absolute;
   right: 0;
@@ -533,7 +536,7 @@ article :is(pre, .table-scroll, summary):focus-visible {
 .search:not(.ready) :is(input, button) {
   opacity: 0;
 }
-.search:not(.ready) :is(.search-results, .search-empty) {
+.search:not(.ready) .search-empty {
   display: none;
 }
 .search-cursor {
@@ -555,10 +558,25 @@ article :is(pre, .table-scroll, summary):focus-visible {
   position: absolute;
   left: -2ch;
 }
+/* Only the title inverts, like the links in every other list. */
+.search-results .row:is(:hover, :active) {
+  background: none;
+  color: inherit;
+}
+.search-results .row:active .hit {
+  background: var(--ink);
+  color: var(--bg);
+}
 @media (hover: hover) {
   .search-results .row:hover .hit {
     background: var(--ink);
     color: var(--bg);
+  }
+}
+/* On phones the marker shows what the keyboard's go key will open, so it waits for the keyboard. */
+@media (hover: none) {
+  .search-line:not(:focus-within) + .search-results [aria-selected="true"]::before {
+    content: none;
   }
 }
 
@@ -736,23 +754,19 @@ article :is(pre, .table-scroll, summary):focus-visible {
     padding: 0;
     line-height: 26px;
   }
-  /* The name and the links don't fit on one line. */
-  .top {
-    flex-wrap: wrap;
-    row-gap: 0;
+  /* A long path wraps beside the menu. */
+  .path h1 {
+    white-space: normal;
   }
-  .actions {
-    width: 100%;
-  }
-  .actions button {
-    margin-left: auto;
-  }
-  .actions :is(a, button) {
-    padding: 8px 0;
-  }
-  /* Room for a thumb around the name, without moving anything. */
+  /* Room for a thumb around the name and the menu, without moving anything. */
+  .menu,
   .top :is(h1, .path) a {
     position: relative;
+  }
+  .menu::after {
+    content: "";
+    position: absolute;
+    inset: -12px -24px -12px -16px;
   }
   .top :is(h1, .path) a::after {
     content: "";
@@ -771,7 +785,7 @@ article :is(pre, .table-scroll, summary):focus-visible {
     padding: 8px 0;
   }
   .search-line input {
-    width: calc(100% - 12ch);
+    width: calc(100% - 11ch);
   }
   .search-results [aria-selected="true"]::before {
     left: 1.5ch;
