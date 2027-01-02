@@ -37,7 +37,7 @@ export default function AboutPage() {
         <Rows stacked entries={sideProjects} />
       </Section>
       <Section title="SPEAKING">
-        <Rows entries={speaking} />
+        <Rows stacked entries={speaking} />
       </Section>
       <Section title="FREE TIME">
         <Rows stacked entries={freeTime} />
