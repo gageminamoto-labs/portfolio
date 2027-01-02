@@ -32,9 +32,10 @@ interface SearchProps {
 const DURATION = 620
 /** Up to here the cursor climbs and erases the page a line at a time. */
 const ERASED = 0.55
-/** From here the prompt is typed out and the list prints below it, a line at a time. In between, only the cursor is on screen. */
+/** From here the prompt appears and the list prints below it, a line at a time. In between, only the cursor is on screen. */
 const TYPING = 0.7
-const WORD = "go to"
+/** The usual sign for search in a terminal, and the key that opens this. */
+const PROMPT = "/"
 
 const prefersStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 const getMain = () => document.querySelector<HTMLElement>("main")
@@ -85,7 +86,7 @@ export function Search({ ref, onTheme }: SearchProps) {
   const placeCursor = useCallback(() => {
     const field = input.current
     if (!field || !cursor.current) return
-    const characters = WORD.length + 1 + (field.selectionStart ?? field.value.length)
+    const characters = PROMPT.length + (field.selectionStart ?? field.value.length)
     cursor.current.style.transform = `translateX(${characters}ch)`
   }, [])
 
@@ -100,7 +101,7 @@ export function Search({ ref, onTheme }: SearchProps) {
       main.style.clipPath = value && value < ERASED ? `inset(0 -4ch ${Math.max(0, mainBottom - edge)}px -4ch)` : ""
     }
     const printed = Math.max(0, value - TYPING) / (1 - TYPING)
-    const typed = Math.floor(printed * WORD.length + 0.001)
+    const typed = Math.ceil(printed * PROMPT.length)
     const rows = [...(list.current?.children ?? [])] as HTMLElement[]
     const shown = Math.floor(printed * rows.length + 0.001)
     rows.forEach((row, index) => {
@@ -303,12 +304,11 @@ export function Search({ ref, onTheme }: SearchProps) {
       <div>
         <div className="search-line" onClick={() => input.current?.focus()}>
           <span ref={word} className="search-word" aria-hidden="true">
-            {WORD}
+            {PROMPT}
           </span>
           <input
             ref={input}
             type="text"
-            placeholder="type to search"
             maxLength={22}
             role="combobox"
             aria-label="Search the site"
