@@ -651,8 +651,28 @@ article :is(pre, .table-scroll, summary):focus-visible {
   text-align: right;
 }
 .heat i {
-  display: block;
+  display: grid;
+  place-items: center;
   height: var(--line);
+  overflow: hidden;
+  font-style: normal;
+  line-height: 1;
+  color: transparent;
+  transition: color 0.12s ease-out;
+}
+/* The numbers stay out of the way until a row is pointed at. */
+.heat tr:is(:hover, :focus, :focus-within) i {
+  color: var(--ink);
+}
+.heat tr:is(:hover, :focus, :focus-within) :is([data-shade="3"], [data-shade="4"]) {
+  color: var(--bg);
+}
+.heat tr:focus {
+  outline: 0;
+}
+.heat tr:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 .heat thead,
 .key {
@@ -676,10 +696,35 @@ article :is(pre, .table-scroll, summary):focus-visible {
   gap: 8px;
 }
 .months li {
+  display: grid;
+}
+.months button {
   position: relative;
   display: flex;
   flex-direction: column-reverse;
   text-align: center;
+  transition: opacity 0.12s ease-out;
+}
+.months button:is(:hover, :focus-visible, :active) {
+  background: none;
+  color: inherit;
+}
+.months button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.picking button:not(.picked) {
+  opacity: 0.4;
+}
+/* Without a mouse there is nothing to point with, so the totals stay. */
+@media (hover: hover) {
+  .months .total {
+    opacity: 0;
+    transition: opacity 0.12s ease-out;
+  }
+  .months .picked .total {
+    opacity: 1;
+  }
 }
 .blocks {
   display: flex;
@@ -965,11 +1010,15 @@ article :is(pre, .table-scroll, summary):focus-visible {
   .heat i {
     height: 20px;
   }
+  /* The same lines fit whether the key shows percentages or counts. */
+  .key {
+    column-gap: 2ch;
+  }
   .months {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
-  .months li {
+  .months button {
     flex-direction: row;
     align-items: center;
     gap: 1ch;

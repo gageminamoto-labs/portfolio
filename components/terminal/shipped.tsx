@@ -1,16 +1,15 @@
 import type { ReactNode } from "react"
 import { MONTHS, shippedGroups, shippedMonths, shippedProjects, shippedTotal } from "@/lib/shipped-2026"
+import { Link } from "./link"
+import { Shade } from "./shade"
 
 const format = (number: number) => number.toLocaleString("en-US")
 
 /** From 1, the lightest, to 4. An empty month has no shade. */
 const shadeOf = (count: number) => (count === 0 ? undefined : count < 10 ? 1 : count < 30 ? 2 : count < 60 ? 3 : 4)
-const GROUP_SHADES = [4, 2, 1]
-/** Each block in the month chart stands for this many. */
-const PER_BLOCK = 10
 
-function Name({ children }: { children?: string }) {
-  if (children) return children
+function Name({ children, url }: { children?: string; url?: string }) {
+  if (children) return url ? <Link href={url}>{children}</Link> : children
   return (
     <>
       <span className="redacted" aria-hidden="true" data-no-markdown />
@@ -19,9 +18,10 @@ function Name({ children }: { children?: string }) {
   )
 }
 
-const Shade = ({ level }: { level?: number }) => <i data-shade={level} aria-hidden="true" data-no-markdown />
-
-/** Every project by month. On phones the name and total sit above the months, so the roles are spelled out. */
+/**
+ * Every project by month. Pointing at a row, tapping it or reaching it with Tab shows its numbers in the squares. On phones the
+ * name and total sit above the months, so the roles are spelled out.
+ */
 export function HeatMap() {
   return (
     <>
@@ -45,14 +45,15 @@ export function HeatMap() {
           </tr>
         </thead>
         <tbody role="rowgroup">
-          {shippedProjects.map(({ name, months, total }) => (
-            <tr key={name ?? "redacted"} role="row">
+          {shippedProjects.map(({ name, url, months, total }) => (
+            // A linked name already stops Tab here. Every row can still be tapped.
+            <tr key={name ?? "redacted"} role="row" tabIndex={url ? -1 : 0}>
               <th scope="row" role="rowheader">
-                <Name>{name}</Name>
+                <Name url={url}>{name}</Name>
               </th>
               {months.map((count, month) => (
                 <td key={MONTHS[month]} role="cell">
-                  <Shade level={shadeOf(count)} />
+                  <Shade level={shadeOf(count)}>{count || undefined}</Shade>
                   <span className="sr-only">{count}</span>
                 </td>
               ))}
@@ -65,48 +66,6 @@ export function HeatMap() {
         <span>
           less <Shade level={1} /> <Shade level={2} /> <Shade level={3} /> <Shade level={4} /> more
         </span>
-      </p>
-    </>
-  )
-}
-
-/** Even the quietest month gets a block. */
-const heightOf = (total: number) => (total === 0 ? 0 : Math.max(1, Math.round(total / PER_BLOCK)))
-
-/** Blocks for one month. Rounding the running total keeps the height of the whole stack right. */
-function blocksFor(groups: { total: number }[]) {
-  let running = 0
-  return groups.flatMap(({ total }, group) => {
-    const before = heightOf(running)
-    running += total
-    return Array.from({ length: heightOf(running) - before }, () => GROUP_SHADES[group])
-  })
-}
-
-/** Stacks that grow upward, or to the right on phones. */
-export function MonthChart() {
-  return (
-    <>
-      <ol className="months">
-        {shippedMonths.map(({ name, total, groups }) => (
-          <li key={name}>
-            <span>{name.toUpperCase()}</span>{" "}
-            <span className="blocks" aria-hidden="true" data-no-markdown>
-              {blocksFor(groups).map((level, index) => (
-                <Shade key={index} level={level} />
-              ))}
-            </span>
-            <span>{total}</span>
-            <span className="sr-only">: {groups.map(({ group, total }) => `${group} ${total}`).join(", ")}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="key">
-        {shippedGroups.map(({ group, total }, index) => (
-          <span key={group}>
-            <Shade level={GROUP_SHADES[index]} /> {group.toLowerCase()} {Math.round((total / shippedTotal) * 100)}%{" "}
-          </span>
-        ))}
       </p>
     </>
   )
@@ -141,8 +100,8 @@ export function Receipt() {
       </ul>
       <Rule of="-" />
       <ul>
-        {items.map(({ name, total }) => (
-          <Line key={name ?? "redacted"} label={<Name>{name}</Name>}>
+        {items.map(({ name, url, total }) => (
+          <Line key={name ?? "redacted"} label={<Name url={url}>{name}</Name>}>
             {total}
           </Line>
         ))}

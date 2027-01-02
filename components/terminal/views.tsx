@@ -30,6 +30,8 @@ export function Views({ label, names, children }: ViewsProps) {
     const handleKey = (event: KeyboardEvent) => {
       const { key, metaKey, ctrlKey, altKey, shiftKey, target } = event
       if (key !== "ArrowLeft" && key !== "ArrowRight") return
+      // Something inside the view used the key.
+      if (event.defaultPrevented) return
       // Alt or Cmd with an arrow is the browser's own back and forward.
       if (metaKey || ctrlKey || altKey || shiftKey) return
       if (document.documentElement.classList.contains("searching")) return
