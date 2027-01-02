@@ -13,7 +13,7 @@ export interface SearchEntry {
 const fromEntries = (entries: Entry[], kind: string): SearchEntry[] =>
   entries.flatMap(({ name, url, detail }) => (url ? [{ title: name, href: url, kind, keywords: detail }] : []))
 
-/** What search knows straight away. Articles and reading come from /api/search. */
+/** What search knows straight away. Notes come from /api/search. */
 export const STATIC_ENTRIES: SearchEntry[] = [
   { title: "Home", href: "/", kind: "page" },
   { title: "Info", href: "/about", kind: "page", keywords: "about bio work speaking" },
