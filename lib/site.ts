@@ -12,6 +12,7 @@ export const PUBLIC_PAGES = {
   about: { path: "/about", name: "Info", description: "Designer based in Hawai'i, focused on building everyday products." },
   writing: { path: "/writing", name: "Notes", description: "Notes by Gage Minamoto." },
   earlyDesign: { path: "/early-design", name: "Early design resources", description: "A short reading list for people new to design." },
+  shipped: { path: "/2026", name: "Shipped in 2026", description: "Everything Gage Minamoto shipped in 2026, by project and month." },
 } as const
 
 const SHARE_IMAGE = { url: "/share.png", width: 1200, height: 630, alt: "Gage Minamoto, part way through a dithered wipe" }

@@ -582,6 +582,196 @@ article :is(pre, .table-scroll, summary):focus-visible {
   }
 }
 
+/* One view at a time. The controls stay beside the heading, so they never move between clicks. */
+.views {
+  position: relative;
+}
+.views-controls {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  display: flex;
+}
+.views-controls button {
+  padding: 0 1ch;
+}
+.views-controls button:last-of-type {
+  margin-right: -1ch;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view.moved {
+    animation: uncover 0.5s cubic-bezier(0.45, 0, 0.55, 1);
+  }
+}
+
+/* Shipped in 2026 */
+[data-shade] {
+  background: var(--ink);
+}
+[data-shade="3"] {
+  background: color-mix(in srgb, var(--ink) 66%, var(--bg));
+}
+[data-shade="2"] {
+  background: color-mix(in srgb, var(--ink) 38%, var(--bg));
+}
+[data-shade="1"] {
+  background: color-mix(in srgb, var(--ink) 18%, var(--bg));
+}
+.redacted {
+  display: inline-block;
+  width: 9ch;
+  height: 0.8em;
+  vertical-align: -0.04em;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 calc(1ch - 1px), transparent calc(1ch - 1px) 1ch);
+}
+.heat {
+  display: block;
+}
+.heat :is(thead, tbody) {
+  display: grid;
+  gap: 4px;
+}
+.heat tr {
+  display: grid;
+  grid-template-columns: 19ch repeat(12, minmax(0, 1fr)) 4ch;
+  gap: 4px;
+  line-height: var(--line);
+}
+.heat :is(th, td) {
+  position: relative;
+  padding: 0;
+  font-weight: 400;
+  text-align: center;
+}
+.heat :is(th, td):first-child {
+  text-align: left;
+}
+.heat :is(th, td):last-child {
+  text-align: right;
+}
+.heat i {
+  display: grid;
+  place-items: center;
+  height: var(--line);
+  overflow: hidden;
+  font-style: normal;
+  line-height: 1;
+  color: transparent;
+  transition: color 0.12s ease-out;
+}
+/* The numbers stay out of the way until a row is pointed at. */
+.heat tr:is(:hover, :focus, :focus-within) i {
+  color: var(--ink);
+}
+.heat tr:is(:hover, :focus, :focus-within) :is([data-shade="3"], [data-shade="4"]) {
+  color: var(--bg);
+}
+.heat tr:focus {
+  outline: 0;
+}
+.heat tr:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.heat thead,
+.key {
+  color: var(--mute);
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 3ch;
+  margin-top: 18px;
+}
+.key i {
+  display: inline-block;
+  width: 1.6ch;
+  height: 1.6ch;
+  vertical-align: -0.15em;
+}
+.months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+}
+.months li {
+  display: grid;
+}
+.months button {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  text-align: center;
+  transition: opacity 0.12s ease-out;
+}
+.months button:is(:hover, :focus-visible, :active) {
+  background: none;
+  color: inherit;
+}
+.months button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.picking button:not(.picked) {
+  opacity: 0.4;
+}
+/* Without a mouse there is nothing to point with, so the totals stay. */
+@media (hover: hover) {
+  .months .total {
+    opacity: 0;
+    transition: opacity 0.12s ease-out;
+  }
+  .months .picked .total {
+    opacity: 1;
+  }
+}
+.blocks {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+.blocks i {
+  height: 14px;
+}
+.receipt {
+  width: 40ch;
+  max-width: 100%;
+  margin: 0 auto;
+  line-height: 26px;
+  text-transform: uppercase;
+}
+.receipt p {
+  text-align: center;
+}
+.receipt li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 2ch;
+}
+.rule {
+  margin: 8px 0;
+  overflow: hidden;
+  white-space: pre;
+}
+.receipt ul + p {
+  margin: 26px 0;
+}
+/* Always dark bars on a light background, or scanners can't read it. */
+.receipt svg {
+  display: block;
+  width: 100%;
+  height: 76px;
+  fill: var(--ink);
+  shape-rendering: crispEdges;
+}
+.dark .receipt svg {
+  padding: 10px 0;
+  background: var(--ink);
+  fill: var(--bg);
+}
+
 /* 404 */
 .game {
   display: grid;
@@ -785,6 +975,62 @@ article :is(pre, .table-scroll, summary):focus-visible {
   }
   .search-line input {
     width: calc(100% - 6ch);
+  }
+  /* Room for a thumb, without moving anything. */
+  .views-controls {
+    top: -10px;
+  }
+  .views-controls > * {
+    padding-block: 10px;
+  }
+  .views-controls button {
+    padding-inline: 2ch;
+  }
+  .views-controls button:last-of-type {
+    margin-right: -2ch;
+  }
+  /* The name and the total go above the months. */
+  .heat tbody {
+    gap: 12px;
+  }
+  .heat tr {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .heat :is(th, td):first-child {
+    grid-column: 1 / span 9;
+  }
+  .heat :is(th, td):last-child {
+    grid-column: 10 / -1;
+    grid-row: 1;
+  }
+  .heat thead :is(th:first-child, th:last-child) {
+    position: absolute;
+  }
+  .heat i {
+    height: 20px;
+  }
+  /* The same lines fit whether the key shows percentages or counts. */
+  .key {
+    column-gap: 2ch;
+  }
+  .months {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .months button {
+    flex-direction: row;
+    align-items: center;
+    gap: 1ch;
+  }
+  .blocks {
+    flex-direction: row;
+    gap: 1px;
+  }
+  .blocks i {
+    /* The busiest month still fits on the smallest phones. */
+    width: min(10px, 2.5vw);
+    height: 16px;
   }
   .search-results [aria-selected="true"]::before {
     left: 1.5ch;

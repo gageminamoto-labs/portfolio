@@ -18,10 +18,15 @@ export default async function HomePage() {
       <JsonLd data={siteJsonLd()} />
       <Page
         intro={
-          <p>
-            Software designer building at <Link href="https://negi.studio">Negi</Link> and growing Hawai&apos;i&apos;s{" "}
-            <Link href="https://piiku.co/">local design community</Link>.
-          </p>
+          <div className="stack">
+            <p>
+              Software designer building at <Link href="https://negi.studio">Negi</Link> and growing Hawai&apos;i&apos;s{" "}
+              <Link href="https://piiku.co/">local design community</Link>.
+            </p>
+            <p>
+              See what I <Link href="/2026">shipped in 2026</Link>.
+            </p>
+          </div>
         }
       >
         <Section title="PROJECTS">
