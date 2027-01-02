@@ -558,6 +558,10 @@ article :is(pre, .table-scroll, summary):focus-visible {
   position: absolute;
   left: -2ch;
 }
+/* The page you are on. */
+.search-results [aria-current] .hit {
+  color: var(--mute);
+}
 /* Only the title inverts, like the links in every other list. */
 .search-results .row:is(:hover, :active) {
   background: none;

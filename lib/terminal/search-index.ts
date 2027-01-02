@@ -4,7 +4,7 @@ export interface SearchEntry {
   title: string
   /** A page, an outside address, or "theme:" and a theme to switch to. */
   href: string
-  /** Shown on the right of the result. */
+  /** What it is, e.g. "project". Searching for this finds it too. */
   kind: string
   /** Extra words that should find it. */
   keywords?: string
@@ -13,12 +13,12 @@ export interface SearchEntry {
 const fromEntries = (entries: Entry[], kind: string): SearchEntry[] =>
   entries.flatMap(({ name, url, detail }) => (url ? [{ title: name, href: url, kind, keywords: detail }] : []))
 
-/** The site's own pages, listed by the menu before anything is typed. "about" says what is there. */
-export const PAGES: (SearchEntry & { about: string })[] = [
-  { title: "Home", href: "/", kind: "page", about: "projects" },
-  { title: "Notes", href: "/writing", kind: "page", about: "writing", keywords: "writing blog posts" },
-  { title: "Info", href: "/about", kind: "page", about: "work & talks", keywords: "about bio work speaking" },
-  { title: "Early design resources", href: "/early-design", kind: "page", about: "reading", keywords: "reading list" },
+/** The site's own pages, listed by the menu before anything is typed. */
+export const PAGES: SearchEntry[] = [
+  { title: "Home", href: "/", kind: "page" },
+  { title: "Notes", href: "/writing", kind: "page", keywords: "writing blog posts" },
+  { title: "Info", href: "/about", kind: "page", keywords: "about bio work speaking" },
+  { title: "Early design resources", href: "/early-design", kind: "page", keywords: "reading list" },
 ]
 
 /** What search knows straight away. Articles and reading come from /api/search. */

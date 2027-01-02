@@ -5,7 +5,7 @@ import { Link } from "./link"
 const DOTS = ".".repeat(70)
 
 /** Tells a narrow screen how much room the detail needs at the end of the title's last line. */
-export const roomFor = (detail: string) => ({ "--detail": [...detail].length }) as CSSProperties
+const roomFor = (detail: string) => ({ "--detail": [...detail].length }) as CSSProperties
 
 /** The dots and the detail on the right of every line. */
 export function Leader({ children }: { children: ReactNode }) {

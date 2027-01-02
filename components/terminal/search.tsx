@@ -16,7 +16,6 @@ import { flushSync } from "react-dom"
 import { findEntries, PAGES, STATIC_ENTRIES, type SearchEntry } from "@/lib/terminal/search-index"
 import { expectQuietPage } from "@/lib/terminal/navigation"
 import { arrive, pauseWipes } from "@/lib/terminal/wipe"
-import { Leader, roomFor } from "./row"
 import type { ThemeChoice } from "./theme"
 
 export interface SearchHandle {
@@ -352,7 +351,6 @@ export function Search({ ref, onTheme }: SearchProps) {
         <div ref={list} className="search-results" id="search-results" role="listbox" aria-label={trimmed ? "Results" : "Pages"}>
           {hits.map((entry, index) => {
             const here = !trimmed && entry.href === pathname
-            const detail = here ? "here" : (!trimmed && PAGES[index]?.about) || entry.kind
             return (
               <a
                 key={`${entry.kind}-${entry.title}-${entry.href}`}
@@ -364,7 +362,6 @@ export function Search({ ref, onTheme }: SearchProps) {
                 href={entry.href.startsWith("theme:") ? undefined : entry.href}
                 tabIndex={-1}
                 className="row"
-                style={roomFor(detail)}
                 onPointerMove={() => setSelected(index)}
                 onClick={(event) => {
                   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -374,8 +371,7 @@ export function Search({ ref, onTheme }: SearchProps) {
               >
                 <span className="name">
                   <span className="hit">{entry.title}</span>
-                </span>{" "}
-                <Leader>{detail}</Leader>
+                </span>
               </a>
             )
           })}
