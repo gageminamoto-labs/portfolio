@@ -77,7 +77,7 @@ export const earlyDesignResources: EarlyDesignResource[] = [
     url: "https://www.agentiquette.dev/",
   },
   {
-    title: "Design Engineering Nights by Granoola",
+    title: "Design Engineering Nights by Granola",
     url: "https://youtube.com/playlist?list=PL4tqAmtnUMjO4EmmwJ-D2edgLardYJrvv",
   },
 ]
