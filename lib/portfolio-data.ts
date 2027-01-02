@@ -29,8 +29,8 @@ export const portfolioData = {
   /** The links on the right of the footer. GitHub is left to search and the site's metadata. */
   footer: [
     { label: "twitter", url: "https://x.com/gageminamoto" },
-    { label: "resume", url: "/resume.pdf" },
     { label: "linkedin", url: "https://linkedin.com/in/gageminamoto" },
+    { label: "resume", url: "/resume.pdf" },
   ] as SocialLink[],
   projects: [
     { name: "Mizen", url: "https://mizen.recipes", detail: "calm recipes" },
